@@ -100,6 +100,26 @@ export function renderNestedValue(
 }
 
 /**
+ * A span rather than a `<button>`: Obsidian styles buttons inside
+ * `.metadata-property-value` with selectors that outrank a plain class, so a
+ * real button arrives with chrome we can't reliably strip. `role`/`tabindex`
+ * keep it operable by keyboard.
+ */
+function clickableEl(className: string): HTMLElement {
+  const el = document.createElement("span");
+  el.className = className;
+  el.setAttribute("role", "button");
+  el.setAttribute("tabindex", "0");
+  el.addEventListener("keydown", (event) => {
+    const key = (event as KeyboardEvent).key;
+    if (key !== "Enter" && key !== " ") return;
+    event.preventDefault();
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  return el;
+}
+
+/**
  * Folds the entire value into one row showing its size ("3 items"), which is
  * itself the control that opens it again. Once open, the caret at the top of
  * the tree folds it back — the same affordance the nodes inside use.
@@ -109,14 +129,10 @@ function rootToggleEl(
   value: unknown,
   options: RenderOptions,
 ): HTMLElement {
-  const summary = document.createElement("button");
-  summary.type = "button";
-  summary.className = "okf-nested-placeholder";
+  const summary = clickableEl("okf-nested-placeholder");
   summary.textContent = summarize(value);
 
-  const caret = document.createElement("button");
-  caret.type = "button";
-  caret.className = "okf-nested-root-toggle";
+  const caret = clickableEl("okf-nested-root-toggle");
   caret.setAttribute("aria-label", "Collapse");
   tree.insertBefore(caret, tree.firstChild);
 
@@ -237,9 +253,7 @@ function renderEntry(
     body.className = "okf-nested-body";
     renderNode(body, child, depth + 1, ancestors, options);
 
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "okf-nested-toggle";
+    const toggle = clickableEl("okf-nested-toggle");
     toggle.setAttribute("aria-expanded", String(!collapsed));
     toggle.setAttribute("aria-label", `Toggle ${key}`);
 
