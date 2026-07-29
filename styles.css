@@ -69,10 +69,10 @@
   min-width: 0;
 }
 
-/* Indent guide for every level below the first. */
+/* Indent for every level below the first — no rule line; the row layout
+   already makes the nesting legible. */
 .okf-nested-body > .okf-nested-list {
-  padding-left: var(--size-4-2);
-  border-left: 1px solid var(--background-modifier-border);
+  padding-left: var(--size-2-2);
 }
 
 /* No min-height or padding: an expanded index/key row is just a label, and
