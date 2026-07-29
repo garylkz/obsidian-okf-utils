@@ -10,6 +10,8 @@ export interface OkfNestedPropertiesSettings {
   maxDepth: number;
   /** Render string values as markdown, so links become clickable. */
   renderMarkdown: boolean;
+  /** Display nested keys capitalized ("Last modified"), presentation only. */
+  capitalizeKeys: boolean;
   /** Log widget routing decisions to the developer console. */
   debug: boolean;
 }
@@ -19,6 +21,7 @@ export const DEFAULT_SETTINGS: OkfNestedPropertiesSettings = {
   collapseFrom: 2,
   maxDepth: 10,
   renderMarkdown: true,
+  capitalizeKeys: true,
   debug: false,
 };
 
@@ -88,6 +91,20 @@ export class OkfNestedPropertiesSettingTab extends PluginSettingTab {
           .setValue(this.plugin.settings.renderMarkdown)
           .onChange(async (value) => {
             this.plugin.settings.renderMarkdown = value;
+            await this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("Capitalize keys")
+      .setDesc(
+        'Display nested keys in sentence case — "last_modified" shows as "Last modified". Presentation only; the file is never changed.',
+      )
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.capitalizeKeys)
+          .onChange(async (value) => {
+            this.plugin.settings.capitalizeKeys = value;
             await this.plugin.saveSettings();
           }),
       );

@@ -46,6 +46,7 @@ Failure is designed to be boring: the internal shape is feature-detected on load
 | Collapse from depth | 2 | Depth at which children start collapsed |
 | Maximum depth | 10 | Past this, values show as a truncated JSON preview |
 | Render string values as markdown | on | Makes links inside values clickable |
+| Capitalize keys | on | Shows `last_modified` as "Last modified" and `id` as "ID" — display only |
 | Debug logging | off | Logs widget routing to the console |
 
 ## Development

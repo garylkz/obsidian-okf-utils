@@ -73,6 +73,7 @@ export function createJsonWidget(
         renderNestedValue(valueEl, value, {
           maxDepth: plugin.settings.maxDepth,
           collapseFrom: plugin.settings.collapseFrom,
+          capitalizeKeys: plugin.settings.capitalizeKeys,
           renderString: plugin.settings.renderMarkdown
             ? (el, text) => {
                 void MarkdownRenderer.render(

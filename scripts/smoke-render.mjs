@@ -26,7 +26,8 @@ new Function("module", "exports", "document", outputFiles[0].text)(
   module.exports,
   dom.window.document,
 );
-const { renderNestedValue, isNestedValue, extractValue } = module.exports;
+const { renderNestedValue, isNestedValue, extractValue, formatKey } =
+  module.exports;
 
 const options = { maxDepth: 10, collapseFrom: 2 };
 const render = (value, opts = options) => {
@@ -99,12 +100,45 @@ check("handles null and scalars", () => {
   assert.equal(extractValue("text"), "text");
 });
 
+console.log("formatKey");
+check("capitalizes a simple key", () => assert.equal(formatKey("by"), "By"));
+check("splits snake_case into sentence case", () =>
+  assert.equal(formatKey("last_modified"), "Last modified"));
+check("splits kebab-case too", () =>
+  assert.equal(formatKey("usage-window"), "Usage window"));
+check("upper-cases known acronyms", () => {
+  assert.equal(formatKey("id"), "ID");
+  assert.equal(formatKey("url"), "URL");
+});
+check("leaves an already-capitalized key alone", () =>
+  assert.equal(formatKey("Resource"), "Resource"));
+
 console.log("renderNestedValue");
 check("renders an OKF generated map as key/value rows", () => {
   const el = render({ by: "claude/opus-5", at: "2026-07-28T16:20:00" });
   assert.equal(el.querySelectorAll(".okf-nested-entry").length, 2);
   assert.match(text(el), /by claude\/opus-5/);
   assert.match(text(el), /at 2026-07-28T16:20:00/);
+});
+
+check("capitalized keys reach the DOM, acronyms in full caps", () => {
+  const el = render(
+    [{ id: "wikipedia", last_modified: "2026-06-18" }],
+    { ...options, collapseFrom: 99, capitalizeKeys: true },
+  );
+  const keys = [...el.querySelectorAll(".okf-nested-key")].map(
+    (n) => n.textContent,
+  );
+  assert.deepEqual(keys, ["ID", "Last modified"]);
+});
+
+check("capitalization is display-only and can be turned off", () => {
+  const el = render([{ id: "wikipedia" }], {
+    ...options,
+    collapseFrom: 99,
+    capitalizeKeys: false,
+  });
+  assert.equal(el.querySelector(".okf-nested-key").textContent, "id");
 });
 
 check("renders a sources list with 1-based indices", () => {

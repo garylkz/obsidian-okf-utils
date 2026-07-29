@@ -13,6 +13,31 @@ export interface RenderOptions {
   collapseFrom: number;
   /** Renders a string value into `el`. Falls back to plain text if omitted. */
   renderString?: (el: HTMLElement, value: string) => void;
+  /** Display keys as "Last modified" rather than "last_modified". */
+  capitalizeKeys?: boolean;
+}
+
+/** Keys that read badly title-cased letter-by-letter. */
+const ACRONYMS = new Set(["id", "url", "uri", "api", "okf", "sql", "utc", "iso"]);
+
+/**
+ * Presentation only — the underlying YAML key is never modified.
+ * `last_modified` → `Last modified`, `usage-count` → `Usage count`, `id` → `ID`.
+ */
+export function formatKey(key: string): string {
+  const words = key.split(/[_-]+/).filter(Boolean);
+  if (words.length === 0) return key;
+
+  return words
+    .map((word, index) => {
+      const lower = word.toLowerCase();
+      if (ACRONYMS.has(lower)) return lower.toUpperCase();
+      // Only the first word is capitalized: sentence case, matching how
+      // Obsidian labels its own properties.
+      if (index > 0) return lower;
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(" ");
 }
 
 /**
@@ -145,7 +170,12 @@ function renderEntry(
   const label = document.createElement("span");
   label.className =
     parentKind === "array" ? "okf-nested-index" : "okf-nested-key";
-  label.textContent = parentKind === "array" ? `${key}.` : key;
+  label.textContent =
+    parentKind === "array"
+      ? `${key}.`
+      : options.capitalizeKeys
+        ? formatKey(key)
+        : key;
 
   if (childIsContainer) {
     const collapsed = depth >= options.collapseFrom;
