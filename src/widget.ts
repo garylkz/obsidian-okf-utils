@@ -3,13 +3,12 @@ import { around } from "monkey-around";
 
 import type {
   MetadataTypeManager,
-  PropertyEntryData,
   PropertyRenderContext,
   PropertyWidget,
   TypeInfo,
 } from "obsidian-typings";
 
-import { isNestedValue, renderNestedValue } from "./render";
+import { extractValue, isNestedValue, renderNestedValue } from "./render";
 import type OkfNestedPropertiesPlugin from "./main";
 
 /** Identifier for our widget in Obsidian's property type registry. */
@@ -57,10 +56,18 @@ export function createJsonWidget(
       data: unknown,
       ctx: PropertyRenderContext,
     ) {
-      const value = (data as PropertyEntryData<unknown> | undefined)?.value;
+      const value = extractValue(data);
       const valueEl = containerEl.createDiv({
         cls: "metadata-property-value okf-nested-root",
       });
+
+      if (plugin.settings.debug) {
+        console.log("[OKF Nested Properties] render", {
+          key: ctx?.key,
+          rawData: data,
+          resolvedValue: value,
+        });
+      }
 
       try {
         renderNestedValue(valueEl, value, {

@@ -16,6 +16,22 @@ export interface RenderOptions {
 }
 
 /**
+ * Obsidian is inconsistent about what it hands a widget's `render`: some builds
+ * pass the property entry (`{ key, type, value }`), others the raw value.
+ * Unwrap only when the argument is unambiguously an entry, so a genuine object
+ * value that happens to contain a `value` key is left alone.
+ */
+export function extractValue(data: unknown): unknown {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return data;
+  const record = data as Record<string, unknown>;
+  const looksLikeEntry =
+    typeof record.key === "string" &&
+    "value" in record &&
+    Object.keys(record).every((key) => key === "key" || key === "type" || key === "value");
+  return looksLikeEntry ? record.value : data;
+}
+
+/**
  * True when Obsidian's own property widgets can't usefully display the value:
  * a plain object, or a list holding objects/lists. Flat string lists (`tags`,
  * `aliases`, `systems`) are left alone — the native list widget handles those.

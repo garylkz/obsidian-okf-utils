@@ -26,7 +26,7 @@ new Function("module", "exports", "document", outputFiles[0].text)(
   module.exports,
   dom.window.document,
 );
-const { renderNestedValue, isNestedValue } = module.exports;
+const { renderNestedValue, isNestedValue, extractValue } = module.exports;
 
 const options = { maxDepth: 10, collapseFrom: 2 };
 const render = (value, opts = options) => {
@@ -76,6 +76,27 @@ check("scalars are not nested", () => {
   assert.equal(isNestedValue("2026-07-29"), false);
   assert.equal(isNestedValue(42), false);
   assert.equal(isNestedValue(null), false);
+});
+
+console.log("extractValue");
+// Regression: Obsidian passed the raw value, we assumed { key, type, value },
+// so every nested property rendered as an em dash.
+check("unwraps a { key, type, value } entry", () =>
+  assert.deepEqual(
+    extractValue({ key: "generated", type: "okf-nested", value: { by: "a" } }),
+    { by: "a" },
+  ));
+check("passes a raw object value through untouched", () =>
+  assert.deepEqual(extractValue({ by: "a", at: "b" }), { by: "a", at: "b" }));
+check("passes a raw list through untouched", () =>
+  assert.deepEqual(extractValue([{ id: "x" }]), [{ id: "x" }]));
+check("does not unwrap an object that merely has a value key", () => {
+  const real = { key: "k", value: "v", extra: "not an entry" };
+  assert.deepEqual(extractValue(real), real);
+});
+check("handles null and scalars", () => {
+  assert.equal(extractValue(null), null);
+  assert.equal(extractValue("text"), "text");
 });
 
 console.log("renderNestedValue");
