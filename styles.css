@@ -10,39 +10,29 @@
   position: relative;
 }
 
-/* Collapse/expand every node at once. Absolute so it costs no vertical space. */
-.okf-nested-master {
+/* Collapsed state: the whole value as one row showing its size, which is also
+   what you click to open it. Plain text, no button chrome. */
+.okf-nested-placeholder {
   all: unset;
-  position: absolute;
-  top: 0;
-  right: 0;
   cursor: pointer;
   color: var(--text-faint);
-  padding: 0 var(--size-2-1);
-  border-radius: var(--radius-s);
-  opacity: 0;
-  transition: opacity 100ms ease-in-out;
+  font-size: inherit;
 }
 
-.okf-nested-master::before {
-  content: "⌄";
-  font-size: 0.85em;
-  line-height: 1;
+.okf-nested-placeholder:hover {
+  color: var(--text-muted);
 }
 
-.okf-nested-master.is-collapsed::before {
-  content: "›";
+/* The root caret sits to the left of the whole tree, level with its first row,
+   rather than taking a row of its own. */
+.okf-nested-tree {
+  display: flex;
+  align-items: flex-start;
 }
 
-/* Stays out of the way until the property is hovered or it has focus. */
-.okf-nested-root:hover .okf-nested-master,
-.okf-nested-master:focus-visible {
-  opacity: 1;
-}
-
-.okf-nested-master:hover {
-  color: var(--text-normal);
-  background-color: var(--background-modifier-hover);
+.okf-nested-tree > .okf-nested-list {
+  flex: 1;
+  min-width: 0;
 }
 
 /* Inherit rather than pick a size: the tree then matches whatever the
@@ -115,22 +105,24 @@
   margin: 0;
 }
 
-.okf-nested-toggle {
+/* Bare triangles — no background, border or accent, just clickable text. */
+.okf-nested-toggle,
+.okf-nested-root-toggle {
   all: unset;
   cursor: pointer;
   color: var(--text-faint);
   width: var(--size-4-3);
   flex-shrink: 0;
   text-align: center;
-  border-radius: var(--radius-s);
 }
 
-.okf-nested-toggle:hover {
-  color: var(--text-normal);
-  background-color: var(--background-modifier-hover);
+.okf-nested-toggle:hover,
+.okf-nested-root-toggle:hover {
+  color: var(--text-muted);
 }
 
-.okf-nested-toggle::before {
+.okf-nested-toggle::before,
+.okf-nested-root-toggle::before {
   content: "▾";
   font-size: 0.75em;
 }

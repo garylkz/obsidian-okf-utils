@@ -74,6 +74,7 @@ export function createJsonWidget(
           maxDepth: plugin.settings.maxDepth,
           collapseFrom: plugin.settings.collapseFrom,
           capitalizeKeys: plugin.settings.capitalizeKeys,
+          startCollapsed: plugin.settings.startCollapsed,
           renderString: plugin.settings.renderMarkdown
             ? (el, text) => {
                 void MarkdownRenderer.render(

@@ -1,4 +1,5 @@
-# OKF Utils
+| Start collapsed | on | Each nested property shows as one count row ("3 items") until clicked |
+| Collapse from depth | 2 | Once open, depth at which children start collapsed |# OKF Utils
 
 Utilities for working with [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) vaults in Obsidian. One feature so far; the plugin is named for the collection it's meant to grow into.
 

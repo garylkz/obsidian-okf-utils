@@ -4,6 +4,8 @@ import type OkfNestedPropertiesPlugin from "./main";
 export interface OkfNestedPropertiesSettings {
   /** Master switch — off restores Obsidian's stock rendering. */
   enabled: boolean;
+  /** Fold each nested property into a single count row until clicked. */
+  startCollapsed: boolean;
   /** Depth at which nested containers start collapsed. */
   collapseFrom: number;
   /** Nesting level past which children collapse into a JSON preview. */
@@ -18,6 +20,7 @@ export interface OkfNestedPropertiesSettings {
 
 export const DEFAULT_SETTINGS: OkfNestedPropertiesSettings = {
   enabled: true,
+  startCollapsed: true,
   collapseFrom: 2,
   maxDepth: 10,
   renderMarkdown: true,
@@ -50,9 +53,23 @@ export class OkfNestedPropertiesSettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
+      .setName("Start collapsed")
+      .setDesc(
+        'Show each nested property as a single row ("3 items") until you click it, keeping the panel compact.',
+      )
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.startCollapsed)
+          .onChange(async (value) => {
+            this.plugin.settings.startCollapsed = value;
+            await this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
       .setName("Collapse from depth")
       .setDesc(
-        "Nested containers at or below this depth start collapsed. 0 collapses everything; a high value expands everything.",
+        "Once open, nested containers at or below this depth start collapsed. 0 collapses everything; a high value expands everything.",
       )
       .addSlider((slider) =>
         slider

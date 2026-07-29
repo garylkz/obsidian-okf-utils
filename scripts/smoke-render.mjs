@@ -29,7 +29,9 @@ new Function("module", "exports", "document", outputFiles[0].text)(
 const { renderNestedValue, isNestedValue, extractValue, formatKey } =
   module.exports;
 
-const options = { maxDepth: 10, collapseFrom: 2 };
+// Most checks are about the tree itself, so open it by default; the root
+// collapse gets its own checks below.
+const options = { maxDepth: 10, collapseFrom: 2, startCollapsed: false };
 const render = (value, opts = options) => {
   const el = dom.window.document.createElement("div");
   renderNestedValue(el, value, opts);
@@ -168,35 +170,59 @@ check("toggle expands a collapsed child", () => {
   assert.match(text(el), /id wikipedia/);
 });
 
-check("master toggle appears once there is more than one collapsible node", () => {
-  const el = render([{ id: "a" }, { id: "b" }], { ...options, collapseFrom: 99 });
-  assert.equal(el.querySelectorAll(".okf-nested-master").length, 1);
+const collapsedOptions = { ...options, startCollapsed: true };
+const isVisible = (el) => el && el.style.display !== "none";
+
+check("starts as a single count row, tree hidden", () => {
+  const el = render([{ id: "ref-1" }, { id: "ref-2" }], collapsedOptions);
+  assert.ok(isVisible(el.querySelector(".okf-nested-placeholder")));
+  assert.equal(isVisible(el.querySelector(".okf-nested-tree")), false);
 });
 
-check("no master toggle for a flat map", () => {
-  const el = render({ by: "claude/opus-5", at: "2026-07-29" });
-  assert.equal(el.querySelector(".okf-nested-master"), null);
-});
-
-check("master toggle collapses and expands every node", () => {
-  const el = render([{ id: "a" }, { id: "b" }], { ...options, collapseFrom: 99 });
-  const master = el.querySelector(".okf-nested-master");
-  const entries = () => [...el.querySelectorAll(".okf-nested-entry")];
-  const collapsedCount = () =>
-    entries().filter((n) => n.classList.contains("is-collapsed")).length;
-
-  assert.equal(collapsedCount(), 0, "starts expanded");
-  master.dispatchEvent(new dom.window.MouseEvent("click"));
-  assert.equal(collapsedCount(), 2, "one click collapses both");
-  master.dispatchEvent(new dom.window.MouseEvent("click"));
-  assert.equal(collapsedCount(), 0, "clicking again expands both");
-});
-
-check("master toggle starts in the collapsed state when nodes are collapsed", () => {
-  const el = render([{ id: "a" }, { id: "b" }], { ...options, collapseFrom: 0 });
-  assert.ok(
-    el.querySelector(".okf-nested-master").classList.contains("is-collapsed"),
+check("count row reads exactly '3 items' / '2 keys', no ellipsis", () => {
+  const list = render([{ a: 1 }, { b: 2 }, { c: 3 }], collapsedOptions);
+  assert.equal(
+    list.querySelector(".okf-nested-placeholder").textContent,
+    "3 items",
   );
+  const map = render({ by: "claude/opus-5", at: "2026-07-29" }, collapsedOptions);
+  assert.equal(
+    map.querySelector(".okf-nested-placeholder").textContent,
+    "2 keys",
+  );
+});
+
+check("tapping the count row expands the tree", () => {
+  const el = render([{ id: "ref-1" }], collapsedOptions);
+  el.querySelector(".okf-nested-placeholder").dispatchEvent(
+    new dom.window.MouseEvent("click"),
+  );
+  assert.ok(isVisible(el.querySelector(".okf-nested-tree")));
+  assert.equal(isVisible(el.querySelector(".okf-nested-placeholder")), false);
+});
+
+check("the root caret folds it back to the count row", () => {
+  const el = render([{ id: "ref-1" }], collapsedOptions);
+  el.querySelector(".okf-nested-placeholder").dispatchEvent(
+    new dom.window.MouseEvent("click"),
+  );
+  el.querySelector(".okf-nested-root-toggle").dispatchEvent(
+    new dom.window.MouseEvent("click"),
+  );
+  assert.equal(isVisible(el.querySelector(".okf-nested-tree")), false);
+  assert.ok(isVisible(el.querySelector(".okf-nested-placeholder")));
+});
+
+check("startCollapsed: false renders the tree immediately", () => {
+  const el = render({ by: "claude/opus-5" });
+  assert.ok(isVisible(el.querySelector(".okf-nested-tree")));
+  assert.equal(isVisible(el.querySelector(".okf-nested-placeholder")), false);
+});
+
+check("a scalar value gets no count row to fold", () => {
+  const el = render("just text");
+  assert.equal(el.querySelector(".okf-nested-placeholder"), null);
+  assert.equal(text(el), "just text");
 });
 
 check("scalar types get their own classes", () => {
@@ -212,14 +238,14 @@ check("empty containers render as [] / {}", () => {
 
 check("depth limit falls back to a JSON preview", () => {
   const deep = { l1: { l2: { l3: { l4: "bottom" } } } };
-  const el = render(deep, { maxDepth: 2, collapseFrom: 99 });
+  const el = render(deep, { maxDepth: 2, collapseFrom: 99, startCollapsed: false });
   assert.match(text(el), /\{"l4":"bottom"\}/);
 });
 
 check("circular values do not hang the renderer", () => {
   const cyclic = { name: "root" };
   cyclic.self = cyclic;
-  assert.match(text(render(cyclic, { maxDepth: 10, collapseFrom: 99 })), /circular reference/);
+  assert.match(text(render(cyclic, { maxDepth: 10, collapseFrom: 99, startCollapsed: false })), /circular reference/);
 });
 
 check("renderString hook receives string values", () => {
