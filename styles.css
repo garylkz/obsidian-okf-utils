@@ -16,7 +16,8 @@
   all: unset;
   cursor: pointer;
   color: var(--text-faint);
-  font-size: inherit;
+  font-size: 0.9em;
+  padding: 0 var(--size-2-2);
 }
 
 .okf-nested-placeholder:hover {
