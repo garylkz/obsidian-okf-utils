@@ -29,6 +29,7 @@
 .okf-nested-tree {
   display: flex;
   align-items: flex-start;
+  gap: var(--size-2-1);
 }
 
 .okf-nested-tree > .okf-nested-list {
@@ -112,9 +113,14 @@
   all: unset;
   cursor: pointer;
   color: var(--text-faint);
-  width: var(--size-4-3);
   flex-shrink: 0;
   text-align: center;
+}
+
+/* Per-node toggles are a fixed width so scalar rows can align to them via
+   .okf-nested-spacer. The root caret isn't in a row, so it stays glyph-width. */
+.okf-nested-toggle {
+  width: var(--size-4-3);
 }
 
 .okf-nested-toggle:hover,
