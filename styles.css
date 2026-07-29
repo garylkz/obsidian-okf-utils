@@ -2,7 +2,9 @@
 
 .okf-nested-root {
   padding: var(--size-2-1) 0;
-  font-size: var(--metadata-input-font-size, var(--font-ui-medium));
+  /* Inherit outright — --metadata-input-font-size renders a touch larger than
+     the neighbouring values, so take whatever the property row itself uses. */
+  font-size: inherit;
   overflow-x: auto;
 }
 
@@ -37,7 +39,7 @@
 
 .okf-nested-key {
   color: var(--text-muted);
-  font-weight: var(--font-medium);
+  font-weight: inherit;
   flex-shrink: 0;
 }
 
