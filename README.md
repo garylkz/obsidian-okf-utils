@@ -48,7 +48,7 @@ Failure is designed to be boring: the internal shape is feature-detected on load
 |---|---|---|
 | Render nested properties | on | Master switch; off restores stock rendering |
 | Start collapsed | on | Each nested property shows as one count row ("3 items") until clicked |
-| Collapse from depth | 2 | Once open, the depth at which children start collapsed |
+| Collapse from depth | 0 | Once open, the depth at which children start collapsed. 0 keeps every level folded until clicked |
 | Maximum depth | 10 | Past this, values show as a truncated JSON preview |
 | Render string values as markdown | on | Makes links inside values clickable |
 | Capitalize keys | on | Shows `last_modified` as "Last modified" and `id` as "ID" — display only |

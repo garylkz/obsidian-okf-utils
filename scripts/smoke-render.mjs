@@ -225,6 +225,17 @@ check("a scalar value gets no count row to fold", () => {
   assert.equal(text(el), "just text");
 });
 
+check("no spacer when nothing in the list has a toggle", () => {
+  // A `generated` map is two scalar rows; a spacer would just be a gap.
+  const el = render({ by: "claude/opus-5", at: "2026-07-28T16:20:00" });
+  assert.equal(el.querySelectorAll(".okf-nested-spacer").length, 0);
+});
+
+check("spacers appear when a sibling row has a toggle to align against", () => {
+  const el = render({ id: "ref-1", nested: { a: 1 } }, { ...options, collapseFrom: 99 });
+  assert.equal(el.querySelectorAll(".okf-nested-spacer").length, 1);
+});
+
 check("scalar types get their own classes", () => {
   const el = render({ count: 3, ok: true, missing: null });
   assert.ok(el.querySelector(".mod-number"));

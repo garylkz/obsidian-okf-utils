@@ -21,7 +21,7 @@ export interface OkfNestedPropertiesSettings {
 export const DEFAULT_SETTINGS: OkfNestedPropertiesSettings = {
   enabled: true,
   startCollapsed: true,
-  collapseFrom: 2,
+  collapseFrom: 0,
   maxDepth: 10,
   renderMarkdown: true,
   capitalizeKeys: true,

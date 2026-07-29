@@ -206,9 +206,16 @@ function renderContainerNode(
   const list = document.createElement("div");
   list.className = `okf-nested-list okf-nested-${kind}`;
 
+  // Scalar rows only need a leading spacer when a sibling has a toggle to line
+  // up against. A list of pure scalars would otherwise carry a toggle-sized
+  // gap before every key for no reason.
+  const anyToggles = entries.some(([, child]) =>
+    hasToggle(child, depth, options),
+  );
+
   for (const [key, child] of entries) {
     list.appendChild(
-      renderEntry(key, child, depth, nextAncestors, options, kind),
+      renderEntry(key, child, depth, nextAncestors, options, kind, anyToggles),
     );
   }
 
@@ -222,6 +229,7 @@ function renderEntry(
   ancestors: Set<object>,
   options: RenderOptions,
   parentKind: "object" | "array",
+  alignToToggles: boolean,
 ): HTMLElement {
   const entry = document.createElement("div");
   entry.className = "okf-nested-entry";
@@ -230,12 +238,7 @@ function renderEntry(
   line.className = "okf-nested-line";
   entry.appendChild(line);
 
-  // An empty object/list is shown inline as {} / [] — a toggle over nothing is
-  // just noise.
-  const childIsContainer =
-    (isPlainObject(child) || Array.isArray(child)) &&
-    depth <= options.maxDepth &&
-    !isEmptyContainer(child);
+  const childIsContainer = hasToggle(child, depth, options);
 
   const label = document.createElement("span");
   label.className =
@@ -281,7 +284,7 @@ function renderEntry(
     return entry;
   }
 
-  line.appendChild(spacerEl());
+  if (alignToToggles) line.appendChild(spacerEl());
   line.appendChild(label);
   line.appendChild(
     isEmptyContainer(child)
@@ -289,6 +292,23 @@ function renderEntry(
       : scalarEl(child, options),
   );
   return entry;
+}
+
+/**
+ * Whether this child renders with its own collapse toggle. An empty object or
+ * list does not — a toggle over nothing is just noise — nor does anything past
+ * the depth limit, which becomes a JSON preview instead.
+ */
+function hasToggle(
+  child: unknown,
+  depth: number,
+  options: RenderOptions,
+): boolean {
+  return (
+    (isPlainObject(child) || Array.isArray(child)) &&
+    depth <= options.maxDepth &&
+    !isEmptyContainer(child)
+  );
 }
 
 function isEmptyContainer(value: unknown): boolean {
