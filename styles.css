@@ -1,0 +1,109 @@
+/* OKF Nested Properties — tree rendering for nested frontmatter values. */
+
+.okf-nested-root {
+  padding: var(--size-2-1) 0;
+  overflow-x: auto;
+}
+
+.okf-nested {
+  font-size: var(--font-ui-small);
+  line-height: var(--line-height-tight);
+  width: 100%;
+}
+
+.okf-nested-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* Indent guide for every level below the first. */
+.okf-nested-body > .okf-nested-list {
+  margin-left: var(--size-4-2);
+  padding-left: var(--size-4-2);
+  border-left: 1px solid var(--background-modifier-border);
+}
+
+.okf-nested-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--size-2-2);
+  min-height: var(--size-4-5);
+  padding: 1px 0;
+}
+
+.okf-nested-key {
+  color: var(--text-muted);
+  font-weight: var(--font-medium);
+  flex-shrink: 0;
+}
+
+.okf-nested-key::after {
+  content: ":";
+  color: var(--text-faint);
+}
+
+.okf-nested-index {
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.okf-nested-value {
+  color: var(--text-normal);
+  word-break: break-word;
+  min-width: 0;
+}
+
+.okf-nested-value.mod-number,
+.okf-nested-value.mod-boolean,
+.okf-nested-value.mod-date {
+  color: var(--text-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.okf-nested-value.mod-empty {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+/* Markdown-rendered string values must stay on the row, not become blocks. */
+.okf-nested-value p {
+  display: inline;
+  margin: 0;
+}
+
+.okf-nested-toggle {
+  all: unset;
+  cursor: pointer;
+  color: var(--text-faint);
+  width: var(--size-4-3);
+  flex-shrink: 0;
+  text-align: center;
+  border-radius: var(--radius-s);
+}
+
+.okf-nested-toggle:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
+}
+
+.okf-nested-toggle::before {
+  content: "▾";
+  font-size: 0.75em;
+}
+
+.okf-nested-entry.is-collapsed > .okf-nested-line > .okf-nested-toggle::before {
+  content: "▸";
+}
+
+/* Keeps scalar rows aligned with rows that have a toggle. */
+.okf-nested-spacer {
+  width: var(--size-4-3);
+  flex-shrink: 0;
+}
+
+.okf-nested-summary {
+  color: var(--text-faint);
+  font-size: var(--font-smallest);
+}

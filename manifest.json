@@ -1,0 +1,9 @@
+{
+  "id": "okf-nested-properties",
+  "name": "OKF Nested Properties",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Renders nested frontmatter objects and arrays as a readable tree in the Properties panel instead of a JSON one-liner.",
+  "author": "garylkz",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,164 @@
+import { MarkdownRenderer, Notice } from "obsidian";
+import { around } from "monkey-around";
+
+import type {
+  MetadataTypeManager,
+  PropertyEntryData,
+  PropertyRenderContext,
+  PropertyWidget,
+  TypeInfo,
+} from "obsidian-typings";
+
+import { isNestedValue, renderNestedValue } from "./render";
+import type OkfNestedPropertiesPlugin from "./main";
+
+/** Identifier for our widget in Obsidian's property type registry. */
+export const WIDGET_TYPE = "okf-nested";
+
+let warned = false;
+
+/**
+ * Everything here rides Obsidian's *internal* property API
+ * (`app.metadataTypeManager`), which carries no compatibility guarantee.
+ * Failures degrade to stock rendering rather than breaking the panel.
+ */
+function warnOnce(error: unknown): void {
+  console.error("[OKF Nested Properties]", error);
+  if (warned) return;
+  warned = true;
+  new Notice(
+    "OKF Nested Properties: Obsidian's internal property API looks different than expected. Nested values will render as usual. See the console for details.",
+    10000,
+  );
+}
+
+/** Confirms the internal API is shaped the way we patch it. */
+export function isApiCompatible(manager: unknown): manager is MetadataTypeManager {
+  const candidate = manager as Partial<MetadataTypeManager> | undefined;
+  return (
+    !!candidate &&
+    typeof candidate.getTypeInfo === "function" &&
+    typeof candidate.registeredTypeWidgets === "object" &&
+    candidate.registeredTypeWidgets !== null
+  );
+}
+
+export function createJsonWidget(
+  plugin: OkfNestedPropertiesPlugin,
+): PropertyWidget {
+  const widget = {
+    type: WIDGET_TYPE,
+    icon: "lucide-braces",
+    name: () => "Nested",
+    default: () => ({}),
+    validate: () => true,
+    render(
+      containerEl: HTMLElement,
+      data: unknown,
+      ctx: PropertyRenderContext,
+    ) {
+      const value = (data as PropertyEntryData<unknown> | undefined)?.value;
+      const valueEl = containerEl.createDiv({
+        cls: "metadata-property-value okf-nested-root",
+      });
+
+      try {
+        renderNestedValue(valueEl, value, {
+          maxDepth: plugin.settings.maxDepth,
+          collapseFrom: plugin.settings.collapseFrom,
+          renderString: plugin.settings.renderMarkdown
+            ? (el, text) => {
+                void MarkdownRenderer.render(
+                  plugin.app,
+                  text,
+                  el,
+                  ctx?.sourcePath ?? "",
+                  plugin,
+                );
+              }
+            : undefined,
+        });
+      } catch (error) {
+        warnOnce(error);
+        valueEl.setText(safeStringify(value));
+      }
+
+      return {
+        type: WIDGET_TYPE,
+        focus: () => {
+          /* read-only: nothing to focus. Edit in Source mode. */
+        },
+      };
+    },
+  };
+
+  return widget as unknown as PropertyWidget;
+}
+
+/**
+ * Routes nested values to our widget.
+ *
+ * Obsidian picks a widget from the property's assigned type, falling back to one
+ * inferred from the value — and nested values infer as text, which is what
+ * produces the JSON one-liner. We intercept that inference only when the value
+ * is genuinely nested and the user hasn't assigned a type by hand.
+ *
+ * @returns an uninstaller, or null when the internal API isn't what we expect.
+ */
+export function installTypeRouting(
+  plugin: OkfNestedPropertiesPlugin,
+): (() => void) | null {
+  const manager = plugin.app.metadataTypeManager;
+  if (!isApiCompatible(manager)) {
+    warnOnce(new Error("metadataTypeManager is missing or has changed shape"));
+    return null;
+  }
+
+  return around(manager as unknown as Record<string, unknown>, {
+    getTypeInfo(next: unknown) {
+      const original = next as (
+        this: MetadataTypeManager,
+        property: string,
+        value: unknown,
+      ) => TypeInfo;
+
+      return function (
+        this: MetadataTypeManager,
+        property: string,
+        value: unknown,
+      ): TypeInfo {
+        const info = original.call(this, property, value);
+        try {
+          if (!plugin.settings.enabled) return info;
+          if (!isNestedValue(value)) return info;
+
+          // An explicit type set by the user always wins.
+          const assigned = this.getAssignedWidget?.(property);
+          if (assigned && assigned !== WIDGET_TYPE) return info;
+
+          const widget = this.registeredTypeWidgets[WIDGET_TYPE];
+          if (!widget) return info;
+
+          if (plugin.settings.debug) {
+            console.log(
+              `[OKF Nested Properties] routing "${property}" to ${WIDGET_TYPE}`,
+              value,
+            );
+          }
+          return { expected: widget, inferred: widget };
+        } catch (error) {
+          warnOnce(error);
+          return info;
+        }
+      };
+    },
+  });
+}
+
+function safeStringify(value: unknown): string {
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return String(value);
+  }
+}

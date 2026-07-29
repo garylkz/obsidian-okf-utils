@@ -1,0 +1,35 @@
+{
+  "name": "obsidian-okf-nested-properties",
+  "version": "1.0.0",
+  "description": "Obsidian plugin: render nested frontmatter (objects and arrays) as a tree in the Properties panel.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "test": "node scripts/smoke-render.mjs",
+    "install:vault": "node esbuild.config.mjs install"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "frontmatter",
+    "properties",
+    "okf"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "builtin-modules": "^4.0.0",
+    "esbuild": "^0.24.2",
+    "jsdom": "^30.0.1",
+    "obsidian": "^1.13.1",
+    "obsidian-typings": "^6.26.0",
+    "tslib": "^2.8.1",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "monkey-around": "^3.0.0"
+  }
+}
