@@ -2,12 +2,15 @@
 
 .okf-nested-root {
   padding: var(--size-2-1) 0;
+  font-size: var(--metadata-input-font-size, var(--font-ui-medium));
   overflow-x: auto;
 }
 
+/* Inherit rather than pick a size: the tree then matches whatever the
+   surrounding property rows use, in any theme. */
 .okf-nested {
-  font-size: var(--font-ui-small);
-  line-height: var(--line-height-tight);
+  font-size: inherit;
+  line-height: inherit;
   width: 100%;
 }
 
@@ -105,5 +108,5 @@
 
 .okf-nested-summary {
   color: var(--text-faint);
-  font-size: var(--font-smallest);
+  font-size: 0.9em;
 }
