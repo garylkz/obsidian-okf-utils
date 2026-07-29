@@ -1,11 +1,48 @@
 /* OKF Nested Properties — tree rendering for nested frontmatter values. */
 
 .okf-nested-root {
-  padding: var(--size-2-1) 0;
+  /* No top padding: the first row lines up with the property label beside it. */
+  padding: 0 0 var(--size-2-1) 0;
   /* Inherit outright — --metadata-input-font-size renders a touch larger than
      the neighbouring values, so take whatever the property row itself uses. */
   font-size: inherit;
   overflow-x: auto;
+  position: relative;
+}
+
+/* Collapse/expand every node at once. Absolute so it costs no vertical space. */
+.okf-nested-master {
+  all: unset;
+  position: absolute;
+  top: 0;
+  right: 0;
+  cursor: pointer;
+  color: var(--text-faint);
+  padding: 0 var(--size-2-1);
+  border-radius: var(--radius-s);
+  opacity: 0;
+  transition: opacity 100ms ease-in-out;
+}
+
+.okf-nested-master::before {
+  content: "⌄";
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.okf-nested-master.is-collapsed::before {
+  content: "›";
+}
+
+/* Stays out of the way until the property is hovered or it has focus. */
+.okf-nested-root:hover .okf-nested-master,
+.okf-nested-master:focus-visible {
+  opacity: 1;
+}
+
+.okf-nested-master:hover {
+  color: var(--text-normal);
+  background-color: var(--background-modifier-hover);
 }
 
 /* Inherit rather than pick a size: the tree then matches whatever the
@@ -29,12 +66,12 @@
   border-left: 1px solid var(--background-modifier-border);
 }
 
+/* No min-height or padding: an expanded index/key row is just a label, and
+   shouldn't reserve a full row's height above its children. */
 .okf-nested-line {
   display: flex;
   align-items: baseline;
   gap: var(--size-2-2);
-  min-height: var(--size-4-5);
-  padding: 1px 0;
 }
 
 .okf-nested-key {

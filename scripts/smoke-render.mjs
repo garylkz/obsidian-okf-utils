@@ -168,6 +168,37 @@ check("toggle expands a collapsed child", () => {
   assert.match(text(el), /id wikipedia/);
 });
 
+check("master toggle appears once there is more than one collapsible node", () => {
+  const el = render([{ id: "a" }, { id: "b" }], { ...options, collapseFrom: 99 });
+  assert.equal(el.querySelectorAll(".okf-nested-master").length, 1);
+});
+
+check("no master toggle for a flat map", () => {
+  const el = render({ by: "claude/opus-5", at: "2026-07-29" });
+  assert.equal(el.querySelector(".okf-nested-master"), null);
+});
+
+check("master toggle collapses and expands every node", () => {
+  const el = render([{ id: "a" }, { id: "b" }], { ...options, collapseFrom: 99 });
+  const master = el.querySelector(".okf-nested-master");
+  const entries = () => [...el.querySelectorAll(".okf-nested-entry")];
+  const collapsedCount = () =>
+    entries().filter((n) => n.classList.contains("is-collapsed")).length;
+
+  assert.equal(collapsedCount(), 0, "starts expanded");
+  master.dispatchEvent(new dom.window.MouseEvent("click"));
+  assert.equal(collapsedCount(), 2, "one click collapses both");
+  master.dispatchEvent(new dom.window.MouseEvent("click"));
+  assert.equal(collapsedCount(), 0, "clicking again expands both");
+});
+
+check("master toggle starts in the collapsed state when nodes are collapsed", () => {
+  const el = render([{ id: "a" }, { id: "b" }], { ...options, collapseFrom: 0 });
+  assert.ok(
+    el.querySelector(".okf-nested-master").classList.contains("is-collapsed"),
+  );
+});
+
 check("scalar types get their own classes", () => {
   const el = render({ count: 3, ok: true, missing: null });
   assert.ok(el.querySelector(".mod-number"));

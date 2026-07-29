@@ -6,7 +6,7 @@ import { existsSync } from "fs";
 import path from "path";
 
 const banner = `/*
-This is a generated file. Source: https://github.com/garylkz/obsidian-okf-properties
+This is a generated file. Source: https://github.com/garylkz/obsidian-okf-utils
 */
 `;
 
@@ -20,7 +20,7 @@ const prod = mode === "production";
 // Override with OKF_PLUGIN_DIR to target a different vault.
 const vaultPluginDir =
   process.env.OKF_PLUGIN_DIR ??
-  "C:/Users/aina/Projects/btw-docs/.obsidian/plugins/okf-nested-properties";
+  "C:/Users/aina/Projects/btw-docs/.obsidian/plugins/okf-utils";
 
 const outDir = prod ? "." : vaultPluginDir;
 const outfile = path.join(outDir, "main.js");

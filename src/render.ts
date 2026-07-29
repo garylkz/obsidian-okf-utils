@@ -75,6 +75,12 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
   return true;
 }
 
+/** One collapsible node, so the master toggle can drive them all at once. */
+interface NodeControl {
+  setCollapsed: (collapsed: boolean) => void;
+  isCollapsed: () => boolean;
+}
+
 export function renderNestedValue(
   container: HTMLElement,
   value: unknown,
@@ -82,7 +88,41 @@ export function renderNestedValue(
 ): void {
   container.textContent = "";
   container.classList.add("okf-nested");
-  renderNode(container, value, 0, new Set<object>(), options);
+
+  const controls: NodeControl[] = [];
+  renderNode(container, value, 0, new Set<object>(), options, controls);
+
+  if (controls.length > 1) {
+    container.appendChild(masterToggleEl(controls));
+  }
+}
+
+/**
+ * Collapses or expands every node in one click. Positioned out of flow so it
+ * costs no vertical space.
+ */
+function masterToggleEl(controls: NodeControl[]): HTMLElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "okf-nested-master";
+
+  const apply = (collapsed: boolean) => {
+    controls.forEach((control) => control.setCollapsed(collapsed));
+    button.classList.toggle("is-collapsed", collapsed);
+    const label = collapsed ? "Expand all" : "Collapse all";
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+  };
+
+  const allCollapsed = controls.every((control) => control.isCollapsed());
+  apply(allCollapsed);
+
+  button.addEventListener("click", (event) => {
+    event.preventDefault();
+    apply(!button.classList.contains("is-collapsed"));
+  });
+
+  return button;
 }
 
 function renderNode(
@@ -91,13 +131,14 @@ function renderNode(
   depth: number,
   ancestors: Set<object>,
   options: RenderOptions,
+  controls: NodeControl[],
 ): void {
   if (Array.isArray(value)) {
-    renderContainerNode(parent, value, depth, ancestors, options, "array");
+    renderContainerNode(parent, value, depth, ancestors, options, controls, "array");
     return;
   }
   if (isPlainObject(value)) {
-    renderContainerNode(parent, value, depth, ancestors, options, "object");
+    renderContainerNode(parent, value, depth, ancestors, options, controls, "object");
     return;
   }
   parent.appendChild(scalarEl(value, options));
@@ -109,6 +150,7 @@ function renderContainerNode(
   depth: number,
   ancestors: Set<object>,
   options: RenderOptions,
+  controls: NodeControl[],
   kind: "object" | "array",
 ): void {
   // A value that contains itself would recurse forever.
@@ -138,7 +180,7 @@ function renderContainerNode(
 
   for (const [key, child] of entries) {
     list.appendChild(
-      renderEntry(key, child, depth, nextAncestors, options, kind),
+      renderEntry(key, child, depth, nextAncestors, options, controls, kind),
     );
   }
 
@@ -151,6 +193,7 @@ function renderEntry(
   depth: number,
   ancestors: Set<object>,
   options: RenderOptions,
+  controls: NodeControl[],
   parentKind: "object" | "array",
 ): HTMLElement {
   const entry = document.createElement("div");
@@ -181,7 +224,7 @@ function renderEntry(
     const collapsed = depth >= options.collapseFrom;
     const body = document.createElement("div");
     body.className = "okf-nested-body";
-    renderNode(body, child, depth + 1, ancestors, options);
+    renderNode(body, child, depth + 1, ancestors, options, controls);
 
     const toggle = document.createElement("button");
     toggle.type = "button";
@@ -210,6 +253,10 @@ function renderEntry(
     line.appendChild(summary);
     entry.appendChild(body);
     apply(collapsed);
+    controls.push({
+      setCollapsed: apply,
+      isCollapsed: () => entry.classList.contains("is-collapsed"),
+    });
     return entry;
   }
 

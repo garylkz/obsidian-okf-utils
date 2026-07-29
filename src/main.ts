@@ -29,7 +29,7 @@ export default class OkfNestedPropertiesPlugin extends Plugin {
       const uninstall = installTypeRouting(this);
       if (uninstall) this.register(uninstall);
     } catch (error) {
-      console.error("[OKF Nested Properties] failed to load", error);
+      console.error("[OKF Utils] failed to load", error);
     }
 
     this.addCommand({

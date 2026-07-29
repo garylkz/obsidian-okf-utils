@@ -22,11 +22,11 @@ let warned = false;
  * Failures degrade to stock rendering rather than breaking the panel.
  */
 function warnOnce(error: unknown): void {
-  console.error("[OKF Nested Properties]", error);
+  console.error("[OKF Utils]", error);
   if (warned) return;
   warned = true;
   new Notice(
-    "OKF Nested Properties: Obsidian's internal property API looks different than expected. Nested values will render as usual. See the console for details.",
+    "OKF Utils: Obsidian's internal property API looks different than expected. Nested values will render as usual. See the console for details.",
     10000,
   );
 }
@@ -62,7 +62,7 @@ export function createJsonWidget(
       });
 
       if (plugin.settings.debug) {
-        console.log("[OKF Nested Properties] render", {
+        console.log("[OKF Utils] render", {
           key: ctx?.key,
           rawData: data,
           resolvedValue: value,
@@ -149,7 +149,7 @@ export function installTypeRouting(
 
           if (plugin.settings.debug) {
             console.log(
-              `[OKF Nested Properties] routing "${property}" to ${WIDGET_TYPE}`,
+              `[OKF Utils] routing "${property}" to ${WIDGET_TYPE}`,
               value,
             );
           }

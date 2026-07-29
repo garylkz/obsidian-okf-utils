@@ -1,6 +1,10 @@
-# OKF Nested Properties
+# OKF Utils
 
-An Obsidian plugin that renders **nested frontmatter** — objects, and lists of objects — as a readable tree in the Properties panel, instead of the JSON one-liner Obsidian shows today:
+Utilities for working with [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) vaults in Obsidian. One feature so far; the plugin is named for the collection it's meant to grow into.
+
+## Nested property rendering
+
+Renders **nested frontmatter** — objects, and lists of objects — as a readable tree in the Properties panel, instead of the JSON one-liner Obsidian shows today:
 
 ```
 generated   {"by":"claude/opus-5","at":"2026-07-28T16:20:00"}
@@ -14,7 +18,7 @@ generated
   at   2026-07-28T16:20:00
 ```
 
-Built for [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md) v0.2 vaults, whose `generated` and `sources` fields are nested by spec, but it applies to any nested frontmatter.
+Built for OKF v0.2 vaults, whose `generated` and `sources` fields are nested by spec, but it applies to any nested frontmatter.
 
 ## Why
 
@@ -59,13 +63,13 @@ npm run install:vault # one-off build into the vault plugin folder
 npm run build         # typecheck + minified build into the repo root
 ```
 
-The vault path defaults to `C:/Users/aina/Projects/btw-docs/.obsidian/plugins/okf-nested-properties`; override with the `OKF_PLUGIN_DIR` environment variable.
+The vault path defaults to `C:/Users/aina/Projects/btw-docs/.obsidian/plugins/okf-utils`; override with the `OKF_PLUGIN_DIR` environment variable.
 
 `src/render.ts` is pure DOM with no Obsidian imports, which is what makes `npm test` possible without a running Obsidian. `src/widget.ts` holds everything that touches internal APIs.
 
 ## Install
 
-Not in the community plugin directory. Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/okf-nested-properties/`, then enable it under Settings → Community plugins (Restricted Mode must be off).
+Not in the community plugin directory. Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/okf-utils/`, then enable it under Settings → Community plugins (Restricted Mode must be off).
 
 ## License
 

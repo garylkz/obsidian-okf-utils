@@ -1,9 +1,9 @@
 {
-  "id": "okf-nested-properties",
-  "name": "OKF Nested Properties",
+  "id": "okf-utils",
+  "name": "OKF Utils",
   "version": "1.0.0",
   "minAppVersion": "1.4.0",
-  "description": "Renders nested frontmatter objects and arrays as a readable tree in the Properties panel instead of a JSON one-liner.",
+  "description": "Utilities for working with Open Knowledge Format vaults in Obsidian. Currently: renders nested frontmatter as a readable tree in the Properties panel.",
   "author": "garylkz",
   "isDesktopOnly": false
 }
