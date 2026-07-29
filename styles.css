@@ -30,7 +30,7 @@
 .okf-nested-tree {
   display: flex;
   align-items: flex-start;
-  gap: var(--size-2-1);
+  gap: var(--size-2-2);
 }
 
 .okf-nested-tree > .okf-nested-list {
@@ -52,9 +52,25 @@
   gap: 1px;
 }
 
+/* An expanded container sits as a row: its label on the left, its children
+   starting on that same line rather than one below. */
+.okf-nested-entry-container {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--size-2-2);
+}
+
+.okf-nested-entry-container.is-collapsed {
+  display: block;
+}
+
+.okf-nested-entry-container > .okf-nested-body {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Indent guide for every level below the first. */
 .okf-nested-body > .okf-nested-list {
-  margin-left: var(--size-4-2);
   padding-left: var(--size-4-2);
   border-left: 1px solid var(--background-modifier-border);
 }
@@ -120,9 +136,14 @@
 }
 
 /* Per-node toggles are a fixed width so scalar rows can align to them via
-   .okf-nested-spacer. The root caret isn't in a row, so it stays glyph-width. */
+   .okf-nested-spacer. */
 .okf-nested-toggle {
   width: var(--size-4-3);
+}
+
+/* The root caret is not in a row, so it only needs breathing room. */
+.okf-nested-root-toggle {
+  padding: 0 var(--size-2-2);
 }
 
 .okf-nested-toggle:hover,

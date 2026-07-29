@@ -260,8 +260,10 @@ function renderEntry(
     toggle.setAttribute("aria-expanded", String(!collapsed));
     toggle.setAttribute("aria-label", `Toggle ${key}`);
 
-    const summary = document.createElement("span");
-    summary.className = "okf-nested-summary";
+    // The size text is the control that opens the node, mirroring the root's
+    // count row — so a collapsed node is expanded by clicking what it says,
+    // not by hunting for the caret.
+    const summary = clickableEl("okf-nested-summary");
     summary.textContent = summarize(child);
 
     const apply = (isCollapsed: boolean) => {
@@ -275,11 +277,18 @@ function renderEntry(
       event.preventDefault();
       apply(!entry.classList.contains("is-collapsed"));
     });
+    summary.addEventListener("click", (event) => {
+      event.preventDefault();
+      apply(false);
+    });
 
     line.appendChild(toggle);
     line.appendChild(label);
     line.appendChild(summary);
     entry.appendChild(body);
+    // Laid out as a row so the child's first key/value sits on the label's own
+    // line rather than starting a line below it.
+    entry.classList.add("okf-nested-entry-container");
     apply(collapsed);
     return entry;
   }

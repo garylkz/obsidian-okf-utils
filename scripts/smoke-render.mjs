@@ -225,6 +225,35 @@ check("a scalar value gets no count row to fold", () => {
   assert.equal(text(el), "just text");
 });
 
+check("the summary text expands a collapsed node, like the root count row", () => {
+  const el = render([{ id: "ref-1" }], { ...options, collapseFrom: 0 });
+  const entry = el.querySelector(".okf-nested-entry");
+  assert.ok(entry.classList.contains("is-collapsed"), "starts collapsed");
+
+  el.querySelector(".okf-nested-summary").dispatchEvent(
+    new dom.window.MouseEvent("click"),
+  );
+  assert.equal(entry.classList.contains("is-collapsed"), false);
+  assert.match(text(el), /id ref-1/);
+});
+
+check("layer 2 is open by default, deeper levels stay folded", () => {
+  const el = render(
+    [{ id: "ref-1", window: { from: "2026-06-01" } }],
+    { ...options, collapseFrom: 1 },
+  );
+  const [outer, inner] = el.querySelectorAll(".okf-nested-entry-container");
+  assert.equal(outer.classList.contains("is-collapsed"), false, "1. is open");
+  assert.ok(inner.classList.contains("is-collapsed"), "its child map is folded");
+});
+
+check("an expanded container lays out as a row, so children start inline", () => {
+  const el = render([{ id: "ref-1" }], { ...options, collapseFrom: 1 });
+  const entry = el.querySelector(".okf-nested-entry-container");
+  assert.ok(entry, "container entries carry the row class");
+  assert.equal(entry.classList.contains("is-collapsed"), false);
+});
+
 check("no spacer when nothing in the list has a toggle", () => {
   // A `generated` map is two scalar rows; a spacer would just be a gap.
   const el = render({ by: "claude/opus-5", at: "2026-07-28T16:20:00" });
