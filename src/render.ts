@@ -446,3 +446,48 @@ export function renderSourcePills(
 
   container.appendChild(row);
 }
+
+/** Options for {@link renderGeneratedChips}. */
+export interface ChipOptions {
+  /** Renders a string value into `el`. Falls back to plain text if omitted. */
+  renderString?: (el: HTMLElement, value: string) => void;
+}
+
+/**
+ * Renders an OKF `generated` object as one value-only chip per scalar field
+ * (e.g. `by` and `at`), mirroring the `sources` pills but non-interactive.
+ * Nested/container values within `generated` are rendered as plain text.
+ */
+export function renderGeneratedChips(
+  container: HTMLElement,
+  value: unknown,
+  options: ChipOptions = {},
+): void {
+  container.textContent = "";
+  container.classList.add("okf-generated-chips");
+  if (!isPlainObject(value)) return;
+
+  const row = document.createElement("div");
+  row.className = "okf-generated-chip-row";
+
+  for (const [, child] of Object.entries(value)) {
+    const chip = document.createElement("span");
+    chip.className = "okf-generated-chip";
+    const text = scalarChipText(child);
+    if (options.renderString && typeof child === "string") {
+      options.renderString(chip, text);
+    } else {
+      chip.textContent = text;
+    }
+    row.appendChild(chip);
+  }
+
+  container.appendChild(row);
+}
+
+/** Stringifies a scalar the way a chip should show it. */
+function scalarChipText(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (value instanceof Date) return value.toISOString();
+  return String(value);
+}

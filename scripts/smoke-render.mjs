@@ -27,7 +27,7 @@ new Function("module", "exports", "document", outputFiles[0].text)(
   dom.window.document,
 );
 const { renderNestedValue, isNestedValue, extractValue, formatKey,
-        renderSourcePills } = module.exports;
+        renderSourcePills, renderGeneratedChips } = module.exports;
 
 // Most checks are about the tree itself, so open it by default; the root
 // collapse gets its own checks below.
@@ -354,6 +354,36 @@ check("re-rendering into the same element does not duplicate rows", () => {
   renderNestedValue(el, { by: "b" }, options);
   assert.equal(el.querySelectorAll(".okf-nested-entry").length, 1);
   assert.match(text(el), /by b/);
+});
+
+console.log("renderGeneratedChips");
+check("emits one value-only chip per field, in order", () => {
+  const el = dom.window.document.createElement("div");
+  renderGeneratedChips(el, {
+    by: "reference_agent/gemini-2.5-pro",
+    at: "2026-05-28T14:30:00Z",
+  }, {});
+  const chips = [...el.querySelectorAll(".okf-generated-chip")];
+  assert.equal(chips.length, 2);
+  assert.deepEqual(
+    chips.map((c) => c.textContent),
+    ["reference_agent/gemini-2.5-pro", "2026-05-28T14:30:00Z"],
+  );
+});
+
+check("chips are non-interactive display spans (no role)", () => {
+  const el = dom.window.document.createElement("div");
+  renderGeneratedChips(el, { by: "human:ahormati", at: "2026-04-12T09:00:00Z" }, {});
+  const chip = el.querySelector(".okf-generated-chip");
+  assert.equal(chip.getAttribute("role"), null);
+});
+
+check("re-rendering into the same element does not duplicate chips", () => {
+  const el = dom.window.document.createElement("div");
+  renderGeneratedChips(el, { by: "a/1", at: "2026-01-01T00:00:00Z" }, {});
+  renderGeneratedChips(el, { by: "b/2", at: "2026-02-02T00:00:00Z" }, {});
+  assert.equal(el.querySelectorAll(".okf-generated-chip").length, 2);
+  assert.equal(el.querySelector(".okf-generated-chip").textContent, "b/2");
 });
 
 if (failures > 0) {
