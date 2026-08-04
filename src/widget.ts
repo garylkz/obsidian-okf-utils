@@ -8,7 +8,7 @@ import type {
   TypeInfo,
 } from "obsidian-typings";
 
-import { extractValue, isNestedValue, isPlainObject, renderGeneratedChips, renderNestedValue, renderSourcePills } from "./render";
+import { extractValue, isNestedValue, isPlainObject, renderGeneratedChips, renderNestedValue, renderSourcePills, unwrapParagraph } from "./render";
 import type OkfNestedPropertiesPlugin from "./main";
 
 /** Identifier for our widget in Obsidian's property type registry. */
@@ -39,6 +39,23 @@ export function isApiCompatible(manager: unknown): manager is MetadataTypeManage
     typeof candidate.getTypeInfo === "function" &&
     typeof candidate.registeredTypeWidgets === "object" &&
     candidate.registeredTypeWidgets !== null
+  );
+}
+
+/**
+ * Renders `text` as markdown, then flattens the block paragraph Obsidian wraps
+ * it in so the value stays on its row. The plugin ships no CSS, so this has to
+ * be done to the DOM rather than with a `display: inline` rule.
+ */
+function inlineMarkdown(
+  plugin: OkfNestedPropertiesPlugin,
+  el: HTMLElement,
+  text: string,
+  sourcePath: string,
+): void {
+  void MarkdownRenderer.render(plugin.app, text, el, sourcePath, plugin).then(
+    () => unwrapParagraph(el),
+    (error: unknown) => warnOnce(error),
   );
 }
 
@@ -92,15 +109,7 @@ export function createJsonWidget(
         try {
           renderGeneratedChips(valueEl, value, {
             renderString: plugin.settings.renderMarkdown
-              ? (el, text) => {
-                  void MarkdownRenderer.render(
-                    plugin.app,
-                    text,
-                    el,
-                    ctx?.sourcePath ?? "",
-                    plugin,
-                  );
-                }
+              ? (el, text) => inlineMarkdown(plugin, el, text, ctx?.sourcePath ?? "")
               : undefined,
           });
           return {
@@ -131,15 +140,7 @@ export function createJsonWidget(
           capitalizeKeys: plugin.settings.capitalizeKeys,
           startCollapsed: plugin.settings.startCollapsed,
           renderString: plugin.settings.renderMarkdown
-            ? (el, text) => {
-                void MarkdownRenderer.render(
-                  plugin.app,
-                  text,
-                  el,
-                  ctx?.sourcePath ?? "",
-                  plugin,
-                );
-              }
+            ? (el, text) => inlineMarkdown(plugin, el, text, ctx?.sourcePath ?? "")
             : undefined,
         });
       } catch (error) {
