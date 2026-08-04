@@ -7,18 +7,21 @@ Utilities for working with [Open Knowledge Format](https://github.com/GoogleClou
 Renders **nested frontmatter** — objects, and lists of objects — as a readable tree in the Properties panel, instead of the JSON one-liner Obsidian shows today:
 
 ```
-generated   {"by":"claude/opus-5","at":"2026-07-28T16:20:00"}
+review   {"by":"claude/opus-5","at":"2026-07-28T16:20:00"}
 ```
 
 becomes
 
 ```
-generated
-  by   claude/opus-5
-  at   2026-07-28T16:20:00
+review
+2 keys ▸            ← click to expand
+by: claude/opus-5
+at: 2026-07-28T16:20:00
 ```
 
-Built for OKF v0.2 vaults, whose `generated` and `sources` fields are nested by spec, but it applies to any nested frontmatter.
+Rows are plain text with no indentation of their own — see [Styling](#styling) for the snippet that indents nested levels.
+
+Built for OKF v0.2 vaults, whose `generated` and `sources` fields are nested by spec, but it applies to any nested frontmatter. Those two have dedicated renderers (chips and pills); everything else gets the tree.
 
 ## Why
 
@@ -26,12 +29,29 @@ Obsidian's Properties panel has no widget for nested maps. The [feature request]
 
 ## What it does
 
-- Objects render as indented key/value rows; lists render with 1-based indices.
+- Objects render as key/value rows; lists render with 1-based indices.
 - Nested children are collapsible, and start collapsed past a configurable depth.
 - String values render as markdown, so `"[Title](https://…)"` becomes a clickable link.
 - Empty containers show inline as `{}` / `[]`; cycles and runaway depth are guarded.
-- The `generated` object renders as value-only chips (actor, timestamp), matching the `sources` pills style.
+- The `generated` object renders as value-only chips (actor, timestamp); `sources` renders as clickable pills labelled by title.
 - Flat values are untouched — `tags`, `aliases`, dates and text keep their native widgets.
+
+## Styling
+
+The plugin ships **no stylesheet** — everything inherits your theme, and the markup carries only structural `okf-*` class names. Style it yourself with a vault CSS snippet if you want indentation, chip chrome or colored values back:
+
+| Class | What it marks |
+|---|---|
+| `.okf-nested` / `.okf-nested-tree` | Wrapper and tree root |
+| `.okf-nested-list` / `.okf-nested-entry` | One container level, one row |
+| `.okf-nested-body` | A container entry's children — the indent hook |
+| `.okf-nested-key` / `.okf-nested-index` | Object key, list index |
+| `.okf-nested-value` | Value, plus `.mod-string` / `.mod-number` / `.mod-boolean` / `.mod-date` / `.mod-empty` |
+| `.okf-nested-toggle` / `.okf-nested-root-toggle` | Collapse carets |
+| `.okf-nested-placeholder` / `.okf-nested-summary` | Count rows ("3 items") |
+| `.okf-source-pill` / `.okf-generated-chip` | Sources pills, generated chips |
+
+Nesting has no visual indent without a snippet; `.okf-nested-body > .okf-nested-list { padding-left: 8px }` restores it.
 
 ## What it does not do
 
@@ -67,13 +87,19 @@ npm run install:vault # one-off build into the vault plugin folder
 npm run build         # typecheck + minified build into the repo root
 ```
 
-The vault path defaults to `C:/Users/aina/Projects/btw-docs/.obsidian/plugins/okf-utils`; override with the `OKF_PLUGIN_DIR` environment variable.
+`dev` and `install:vault` need to know where your vault's plugin folder is. Set it once in a git-ignored `.okf-plugin-dir` file, or pass `OKF_PLUGIN_DIR` in the environment:
+
+```bash
+echo "<vault>/.obsidian/plugins/okf-utils" > .okf-plugin-dir
+```
+
+`npm run build` ignores both and writes into the repo root.
 
 `src/render.ts` is pure DOM with no Obsidian imports, which is what makes `npm test` possible without a running Obsidian. `src/widget.ts` holds everything that touches internal APIs.
 
 ## Install
 
-Not in the community plugin directory. Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/okf-utils/`, then enable it under Settings → Community plugins (Restricted Mode must be off).
+Not in the community plugin directory. Copy `main.js` and `manifest.json` into `<vault>/.obsidian/plugins/okf-utils/`, then enable it under Settings → Community plugins (Restricted Mode must be off).
 
 ## License
 

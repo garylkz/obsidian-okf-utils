@@ -27,7 +27,7 @@ new Function("module", "exports", "document", outputFiles[0].text)(
   dom.window.document,
 );
 const { renderNestedValue, isNestedValue, extractValue, formatKey,
-        renderSourcePills, renderGeneratedChips } = module.exports;
+        renderSourcePills, renderGeneratedChips, unwrapParagraph } = module.exports;
 
 // Most checks are about the tree itself, so open it by default; the root
 // collapse gets its own checks below.
@@ -38,8 +38,9 @@ const render = (value, opts = options) => {
   return el;
 };
 /**
- * Visible text, space-joined per element. Adjacent spans carry no whitespace in
- * the DOM — spacing is CSS `gap` — so raw textContent would run words together.
+ * Visible text, space-joined per element. The renderer now emits real spaces
+ * between inline elements, but joining per-span keeps these assertions readable
+ * and independent of exact whitespace.
  * Elements hidden by a collapse are skipped, matching what a reader sees.
  */
 const text = (el) =>
@@ -119,8 +120,8 @@ console.log("renderNestedValue");
 check("renders an OKF generated map as key/value rows", () => {
   const el = render({ by: "claude/opus-5", at: "2026-07-28T16:20:00" });
   assert.equal(el.querySelectorAll(".okf-nested-entry").length, 2);
-  assert.match(text(el), /by claude\/opus-5/);
-  assert.match(text(el), /at 2026-07-28T16:20:00/);
+  assert.match(text(el), /by: claude\/opus-5/);
+  assert.match(text(el), /at: 2026-07-28T16:20:00/);
 });
 
 check("capitalized keys reach the DOM, acronyms in full caps", () => {
@@ -131,7 +132,8 @@ check("capitalized keys reach the DOM, acronyms in full caps", () => {
   const keys = [...el.querySelectorAll(".okf-nested-key")].map(
     (n) => n.textContent,
   );
-  assert.deepEqual(keys, ["ID", "Last modified"]);
+  // The trailing colon is part of the text now — there is no stylesheet to add it.
+  assert.deepEqual(keys, ["ID:", "Last modified:"]);
 });
 
 check("capitalization is display-only and can be turned off", () => {
@@ -140,7 +142,7 @@ check("capitalization is display-only and can be turned off", () => {
     collapseFrom: 99,
     capitalizeKeys: false,
   });
-  assert.equal(el.querySelector(".okf-nested-key").textContent, "id");
+  assert.equal(el.querySelector(".okf-nested-key").textContent, "id:");
 });
 
 check("renders a sources list with 1-based indices", () => {
@@ -167,7 +169,7 @@ check("toggle expands a collapsed child", () => {
     new dom.window.MouseEvent("click"),
   );
   assert.equal(el.querySelector(".okf-nested-entry").classList.contains("is-collapsed"), false);
-  assert.match(text(el), /id wikipedia/);
+  assert.match(text(el), /id: wikipedia/);
 });
 
 const collapsedOptions = { ...options, startCollapsed: true };
@@ -234,7 +236,7 @@ check("the summary text expands a collapsed node, like the root count row", () =
     new dom.window.MouseEvent("click"),
   );
   assert.equal(entry.classList.contains("is-collapsed"), false);
-  assert.match(text(el), /id ref-1/);
+  assert.match(text(el), /id: ref-1/);
 });
 
 check("layer 2 is open by default, deeper levels stay folded", () => {
@@ -254,15 +256,13 @@ check("an expanded container lays out as a row, so children start inline", () =>
   assert.equal(entry.classList.contains("is-collapsed"), false);
 });
 
-check("no spacer when nothing in the list has a toggle", () => {
-  // A `generated` map is two scalar rows; a spacer would just be a gap.
-  const el = render({ by: "claude/opus-5", at: "2026-07-28T16:20:00" });
-  assert.equal(el.querySelectorAll(".okf-nested-spacer").length, 0);
-});
-
-check("spacers appear when a sibling row has a toggle to align against", () => {
-  const el = render({ id: "ref-1", nested: { a: 1 } }, { ...options, collapseFrom: 99 });
-  assert.equal(el.querySelectorAll(".okf-nested-spacer").length, 1);
+check("a scalar row is just its key and value, no filler elements", () => {
+  const el = render({ by: "claude/opus-5" });
+  const line = el.querySelector(".okf-nested-line");
+  assert.deepEqual(
+    [...line.children].map((n) => n.className),
+    ["okf-nested-key", "okf-nested-value mod-string"],
+  );
 });
 
 check("scalar types get their own classes", () => {
@@ -273,7 +273,7 @@ check("scalar types get their own classes", () => {
 });
 
 check("empty containers render as [] / {}", () => {
-  assert.match(text(render({ a: [], b: {} })), /a \[\] b \{\}/);
+  assert.match(text(render({ a: [], b: {} })), /a: \[\] b: \{\}/);
 });
 
 check("depth limit falls back to a JSON preview", () => {
@@ -353,7 +353,7 @@ check("re-rendering into the same element does not duplicate rows", () => {
   renderNestedValue(el, { by: "a" }, options);
   renderNestedValue(el, { by: "b" }, options);
   assert.equal(el.querySelectorAll(".okf-nested-entry").length, 1);
-  assert.match(text(el), /by b/);
+  assert.match(text(el), /by: b/);
 });
 
 console.log("renderGeneratedChips");
@@ -385,6 +385,26 @@ check("re-rendering into the same element does not duplicate chips", () => {
   assert.equal(el.querySelectorAll(".okf-generated-chip").length, 2);
   assert.equal(el.querySelector(".okf-generated-chip").textContent, "b/2");
 });
+
+console.log("unwrapParagraph");
+// MarkdownRenderer always emits a block <p>; with no stylesheet, leaving it in
+// puts every value on its own line with the theme's paragraph margins.
+const html = (markup) => {
+  const el = dom.window.document.createElement("span");
+  el.innerHTML = markup;
+  unwrapParagraph(el);
+  return el.innerHTML;
+};
+
+check("lifts a single wrapping paragraph", () =>
+  assert.equal(html("<p>claude/opus-5</p>"), "claude/opus-5"));
+check("keeps the inline markup inside it", () =>
+  assert.equal(html('<p>see <a href="https://x">Title</a></p>'), 'see <a href="https://x">Title</a>'));
+check("leaves genuine multi-block output alone", () =>
+  assert.equal(html("<p>one</p><p>two</p>"), "<p>one</p><p>two</p>"));
+check("leaves a non-paragraph child alone", () =>
+  assert.equal(html("<ul><li>a</li></ul>"), "<ul><li>a</li></ul>"));
+check("is safe on empty output", () => assert.equal(html(""), ""));
 
 if (failures > 0) {
   console.error(`\n${failures} check(s) failed`);

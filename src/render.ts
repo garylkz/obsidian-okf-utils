@@ -19,6 +19,14 @@ export interface RenderOptions {
   startCollapsed?: boolean;
 }
 
+/**
+ * The plugin ships no stylesheet, so anything a reader needs to see has to be
+ * real text: the collapse carets and the separators between a key and its
+ * value. Style them from a vault CSS snippet via the `okf-nested-*` classes.
+ */
+const CARET_OPEN = "▾";
+const CARET_CLOSED = "▸";
+
 /** Keys that read badly title-cased letter-by-letter. */
 const ACRONYMS = new Set(["id", "url", "uri", "api", "okf", "sql", "utc", "iso"]);
 
@@ -134,6 +142,7 @@ function rootToggleEl(
 
   const caret = clickableEl("okf-nested-root-toggle");
   caret.setAttribute("aria-label", "Collapse");
+  caret.textContent = CARET_OPEN;
   tree.insertBefore(caret, tree.firstChild);
 
   const apply = (collapsed: boolean) => {
@@ -206,16 +215,9 @@ function renderContainerNode(
   const list = document.createElement("div");
   list.className = `okf-nested-list okf-nested-${kind}`;
 
-  // Scalar rows only need a leading spacer when a sibling has a toggle to line
-  // up against. A list of pure scalars would otherwise carry a toggle-sized
-  // gap before every key for no reason.
-  const anyToggles = entries.some(([, child]) =>
-    hasToggle(child, depth, options),
-  );
-
   for (const [key, child] of entries) {
     list.appendChild(
-      renderEntry(key, child, depth, nextAncestors, options, kind, anyToggles),
+      renderEntry(key, child, depth, nextAncestors, options, kind),
     );
   }
 
@@ -229,7 +231,6 @@ function renderEntry(
   ancestors: Set<object>,
   options: RenderOptions,
   parentKind: "object" | "array",
-  alignToToggles: boolean,
 ): HTMLElement {
   const entry = document.createElement("div");
   entry.className = "okf-nested-entry";
@@ -243,12 +244,12 @@ function renderEntry(
   const label = document.createElement("span");
   label.className =
     parentKind === "array" ? "okf-nested-index" : "okf-nested-key";
+  // The colon used to come from CSS; without a stylesheet it has to be text,
+  // or the key runs straight into its value.
   label.textContent =
     parentKind === "array"
       ? `${key}.`
-      : options.capitalizeKeys
-        ? formatKey(key)
-        : key;
+      : `${options.capitalizeKeys ? formatKey(key) : key}:`;
 
   if (childIsContainer) {
     const collapsed = depth >= options.collapseFrom;
@@ -270,6 +271,7 @@ function renderEntry(
       entry.classList.toggle("is-collapsed", isCollapsed);
       body.style.display = isCollapsed ? "none" : "";
       summary.style.display = isCollapsed ? "" : "none";
+      toggle.textContent = isCollapsed ? CARET_CLOSED : CARET_OPEN;
       toggle.setAttribute("aria-expanded", String(!isCollapsed));
     };
 
@@ -282,9 +284,7 @@ function renderEntry(
       apply(false);
     });
 
-    line.appendChild(toggle);
-    line.appendChild(label);
-    line.appendChild(summary);
+    appendSpaced(line, toggle, label, summary);
     entry.appendChild(body);
     // Laid out as a row so the child's first key/value sits on the label's own
     // line rather than starting a line below it.
@@ -293,13 +293,11 @@ function renderEntry(
     return entry;
   }
 
-  if (alignToToggles) line.appendChild(spacerEl());
-  line.appendChild(label);
-  line.appendChild(
-    isEmptyContainer(child)
-      ? noteEl(Array.isArray(child) ? "[]" : "{}")
-      : scalarEl(child, options),
-  );
+  const value = isEmptyContainer(child)
+    ? noteEl(Array.isArray(child) ? "[]" : "{}")
+    : scalarEl(child, options);
+
+  appendSpaced(line, label, value);
   return entry;
 }
 
@@ -368,10 +366,16 @@ function noteEl(text: string): HTMLElement {
   return el;
 }
 
-function spacerEl(): HTMLElement {
-  const el = document.createElement("span");
-  el.className = "okf-nested-spacer";
-  return el;
+/**
+ * Appends inline elements with a real space between them. Adjacent spans carry
+ * no whitespace of their own, and with no stylesheet there is no `gap` to
+ * separate them — "By:claude/opus-5" without this.
+ */
+function appendSpaced(parent: HTMLElement, ...children: HTMLElement[]): void {
+  children.forEach((child, index) => {
+    if (index > 0) parent.appendChild(document.createTextNode(" "));
+    parent.appendChild(child);
+  });
 }
 
 /** "3 items" / "2 keys" — shown in place of a collapsed child. */
@@ -394,6 +398,21 @@ function previewJson(value: unknown): string {
     return "[unserializable]";
   }
   return text.length > 120 ? `${text.slice(0, 117)}…` : text;
+}
+
+/**
+ * Lifts a single wrapping `<p>` out of markdown-rendered output.
+ *
+ * Obsidian's MarkdownRenderer always emits block paragraphs, which carry the
+ * theme's paragraph margins. With no stylesheet to flatten them, a one-line
+ * value would otherwise sit on its own line with a gap above and below.
+ * Multi-block output is left alone — it genuinely is a block.
+ */
+export function unwrapParagraph(el: HTMLElement): void {
+  const only = el.children.length === 1 ? el.firstElementChild : null;
+  if (!only || only.tagName !== "P") return;
+  while (only.firstChild) el.insertBefore(only.firstChild, only);
+  only.remove();
 }
 
 /** Options for {@link renderSourcePills}. */
@@ -441,6 +460,7 @@ export function renderSourcePills(
     } else {
       pill.classList.add("mod-static");
     }
+    if (row.firstChild) row.appendChild(document.createTextNode(" "));
     row.appendChild(pill);
   }
 
@@ -479,6 +499,7 @@ export function renderGeneratedChips(
     } else {
       chip.textContent = text;
     }
+    if (row.firstChild) row.appendChild(document.createTextNode(" "));
     row.appendChild(chip);
   }
 
