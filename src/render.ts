@@ -395,3 +395,22 @@ function previewJson(value: unknown): string {
   }
   return text.length > 120 ? `${text.slice(0, 117)}…` : text;
 }
+
+/** Options for {@link renderSourcePills}. */
+export interface PillOptions {
+  /** Called with a source's `resource` when its pill is activated. */
+  openUrl?: (url: string) => void;
+}
+
+/**
+ * Renders an OKF `sources` array as a row of pills. Each pill shows the
+ * source `title` (falling back to `id`, then `resource`), and activates
+ * `openUrl` with the `resource` on click / Enter / Space.
+ */
+export function renderSourcePills(
+  container: HTMLElement,
+  value: unknown,
+  options: PillOptions = {},
+): void {
+  // implemented in Task 3 of the sources-pills plan
+}

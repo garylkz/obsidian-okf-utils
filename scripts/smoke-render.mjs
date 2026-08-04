@@ -26,8 +26,8 @@ new Function("module", "exports", "document", outputFiles[0].text)(
   module.exports,
   dom.window.document,
 );
-const { renderNestedValue, isNestedValue, extractValue, formatKey } =
-  module.exports;
+const { renderNestedValue, isNestedValue, extractValue, formatKey,
+        renderSourcePills } = module.exports;
 
 // Most checks are about the tree itself, so open it by default; the root
 // collapse gets its own checks below.
@@ -303,6 +303,49 @@ check("renderString hook receives string values", () => {
   assert.deepEqual(seen, [
     "[Chart of accounts](https://en.wikipedia.org/wiki/Chart_of_accounts)",
   ]);
+});
+
+console.log("renderSourcePills");
+check("emits one pill per source, labelled by title", () => {
+  const el = dom.window.document.createElement("div");
+  renderSourcePills(el, [
+    { id: "ollama", resource: "https://github.com/ollama/ollama", title: "Ollama" },
+    { id: "vllm", resource: "https://github.com/vllm-project/vllm", title: "vLLM" },
+  ], {});
+  const pills = [...el.querySelectorAll(".okf-source-pill")];
+  assert.equal(pills.length, 2);
+  assert.deepEqual(pills.map(p => p.textContent), ["Ollama", "vLLM"]);
+});
+
+check("falls back to id, then resource, when title is absent", () => {
+  const el = dom.window.document.createElement("div");
+  renderSourcePills(el, [
+    { id: "src-a", resource: "https://example.com/a" },
+    { id: "src-b", resource: "https://example.com/b", title: "" },
+  ], {});
+  const pills = [...el.querySelectorAll(".okf-source-pill")];
+  assert.deepEqual(pills.map(p => p.textContent), ["src-a", "src-b"]);
+});
+
+check("clicking a pill calls openUrl with its resource", () => {
+  const seen = [];
+  const el = dom.window.document.createElement("div");
+  renderSourcePills(el, [
+    { id: "x", resource: "https://example.com/x", title: "X" },
+  ], { openUrl: (u) => seen.push(u) });
+  el.querySelector(".okf-source-pill").dispatchEvent(
+    new dom.window.MouseEvent("click", { bubbles: true }),
+  );
+  assert.deepEqual(seen, ["https://example.com/x"]);
+});
+
+check("records the resource as a data attribute / title", () => {
+  const el = dom.window.document.createElement("div");
+  renderSourcePills(el, [
+    { id: "x", resource: "https://example.com/x", title: "X" },
+  ], {});
+  const pill = el.querySelector(".okf-source-pill");
+  assert.equal(pill.getAttribute("data-resource"), "https://example.com/x");
 });
 
 check("re-rendering into the same element does not duplicate rows", () => {
