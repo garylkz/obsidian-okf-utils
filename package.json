@@ -1,6 +1,6 @@
 {
   "name": "obsidian-okf-utils",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Obsidian plugin: render nested frontmatter (objects and arrays) as a tree in the Properties panel.",
   "main": "main.js",
   "private": true,
