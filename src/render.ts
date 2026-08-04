@@ -412,5 +412,37 @@ export function renderSourcePills(
   value: unknown,
   options: PillOptions = {},
 ): void {
-  // implemented in Task 3 of the sources-pills plan
+  container.textContent = "";
+  container.classList.add("okf-sources");
+  if (!Array.isArray(value)) return;
+
+  const row = document.createElement("div");
+  row.className = "okf-source-pills";
+
+  for (const item of value) {
+    if (!isPlainObject(item)) continue;
+    const obj = item as Record<string, unknown>;
+    const resource = typeof obj.resource === "string" ? obj.resource : "";
+    const label =
+      (typeof obj.title === "string" && obj.title) ||
+      (typeof obj.id === "string" && obj.id) ||
+      resource ||
+      "(untitled source)";
+
+    const pill = clickableEl("okf-source-pill");
+    pill.textContent = label;
+    if (resource) {
+      pill.setAttribute("data-resource", resource);
+      pill.setAttribute("title", resource);
+      pill.addEventListener("click", (event) => {
+        event.preventDefault();
+        options.openUrl?.(resource);
+      });
+    } else {
+      pill.classList.add("mod-static");
+    }
+    row.appendChild(pill);
+  }
+
+  container.appendChild(row);
 }
