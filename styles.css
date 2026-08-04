@@ -171,3 +171,39 @@
   color: var(--text-faint);
   font-size: 0.9em;
 }
+
+/* Sources rendered as pills (see renderSourcePills in src/render.ts). */
+.okf-source-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+  padding: var(--size-2-1) 0;
+}
+
+.okf-source-pill {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 1px var(--size-2-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 0.85em;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.okf-source-pill:hover {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+.okf-source-pill.mod-static {
+  cursor: default;
+  color: var(--text-muted);
+}
