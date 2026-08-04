@@ -58,7 +58,7 @@ export function createJsonWidget(
     ) {
       const value = extractValue(data);
       const valueEl = containerEl.createDiv({
-        cls: "metadata-property-value okf-nested-root",
+        cls: "metadata-property-value",
       });
 
       // Render `sources` as clickable pills when enabled.
@@ -90,9 +90,6 @@ export function createJsonWidget(
         isPlainObject(value)
       ) {
         try {
-          // Drop the tree-root wrapper so the container follows
-          // `.okf-generated-chips` rather than the competing `okf-nested-root`.
-          valueEl.classList.remove("okf-nested-root");
           renderGeneratedChips(valueEl, value, {
             renderString: plugin.settings.renderMarkdown
               ? (el, text) => {
@@ -127,6 +124,7 @@ export function createJsonWidget(
       }
 
       try {
+        valueEl.classList.add("okf-nested-root");
         renderNestedValue(valueEl, value, {
           maxDepth: plugin.settings.maxDepth,
           collapseFrom: plugin.settings.collapseFrom,
