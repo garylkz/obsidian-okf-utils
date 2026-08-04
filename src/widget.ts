@@ -8,7 +8,7 @@ import type {
   TypeInfo,
 } from "obsidian-typings";
 
-import { extractValue, isNestedValue, renderNestedValue, renderSourcePills } from "./render";
+import { extractValue, isNestedValue, isPlainObject, renderGeneratedChips, renderNestedValue, renderSourcePills } from "./render";
 import type OkfNestedPropertiesPlugin from "./main";
 
 /** Identifier for our widget in Obsidian's property type registry. */
@@ -70,6 +70,38 @@ export function createJsonWidget(
         try {
           renderSourcePills(valueEl, value, {
             openUrl: (url) => openSource(plugin, url, ctx?.sourcePath),
+          });
+          return {
+            type: WIDGET_TYPE,
+            focus: () => {
+              /* read-only: nothing to focus. Edit in Source mode. */
+            },
+          };
+        } catch (error) {
+          warnOnce(error);
+          // fall through to the standard tree renderer on failure
+        }
+      }
+
+      // Render `generated` as value-only chips when enabled.
+      if (
+        plugin.settings.renderGeneratedAsChips &&
+        ctx?.key === "generated" &&
+        isPlainObject(value)
+      ) {
+        try {
+          renderGeneratedChips(valueEl, value, {
+            renderString: plugin.settings.renderMarkdown
+              ? (el, text) => {
+                  void MarkdownRenderer.render(
+                    plugin.app,
+                    text,
+                    el,
+                    ctx?.sourcePath ?? "",
+                    plugin,
+                  );
+                }
+              : undefined,
           });
           return {
             type: WIDGET_TYPE,
