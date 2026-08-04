@@ -176,8 +176,8 @@
 .okf-source-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--size-2-2);
-  padding: var(--size-2-1) 0;
+  gap: 6px;   /* ← spacing between pills (was 8px) */
+  padding: 4px 8px 2px 8px;   /* ← lrtb: top 4px, right 8px, bottom 2px (was 0, +2), left 8px */
 }
 
 .okf-source-pill {
