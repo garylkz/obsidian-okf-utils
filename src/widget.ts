@@ -8,7 +8,7 @@ import type {
   TypeInfo,
 } from "obsidian-typings";
 
-import { extractValue, isNestedValue, renderNestedValue } from "./render";
+import { extractValue, isNestedValue, renderNestedValue, renderSourcePills } from "./render";
 import type OkfNestedPropertiesPlugin from "./main";
 
 /** Identifier for our widget in Obsidian's property type registry. */
@@ -60,6 +60,28 @@ export function createJsonWidget(
       const valueEl = containerEl.createDiv({
         cls: "metadata-property-value okf-nested-root",
       });
+
+      // Render `sources` as clickable pills when enabled.
+      if (
+        plugin.settings.renderSourcesAsPills &&
+        ctx?.key === "sources" &&
+        Array.isArray(value)
+      ) {
+        try {
+          renderSourcePills(valueEl, value, {
+            openUrl: (url) => openSource(plugin, url, ctx?.sourcePath),
+          });
+          return {
+            type: WIDGET_TYPE,
+            focus: () => {
+              /* read-only: nothing to focus. Edit in Source mode. */
+            },
+          };
+        } catch (error) {
+          warnOnce(error);
+          // fall through to the standard tree renderer on failure
+        }
+      }
 
       if (plugin.settings.debug) {
         console.log("[OKF Utils] render", {
@@ -169,5 +191,24 @@ function safeStringify(value: unknown): string {
     return JSON.stringify(value) ?? String(value);
   } catch {
     return String(value);
+  }
+}
+
+/** Opens a source `resource`: external/obsidian:// URLs in a new tab, vault-relative paths via Obsidian. */
+function openSource(
+  plugin: OkfNestedPropertiesPlugin,
+  url: string,
+  sourcePath?: string,
+): void {
+  try {
+    if (/^https?:\/\//i.test(url) || url.startsWith("obsidian://")) {
+      window.open(url, "_blank");
+      return;
+    }
+    // Vault-relative, e.g. "/SPEC.md" or "./notes/foo.md"
+    const linktext = url.replace(/^\.\//, "").replace(/\.md$/i, "");
+    plugin.app.workspace.openLinkText(linktext, sourcePath ?? "", false);
+  } catch (error) {
+    warnOnce(error);
   }
 }

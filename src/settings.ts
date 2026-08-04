@@ -16,6 +16,8 @@ export interface OkfNestedPropertiesSettings {
   capitalizeKeys: boolean;
   /** Log widget routing decisions to the developer console. */
   debug: boolean;
+  /** Render the `sources` frontmatter list as clickable title pills. */
+  renderSourcesAsPills: boolean;
 }
 
 export const DEFAULT_SETTINGS: OkfNestedPropertiesSettings = {
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: OkfNestedPropertiesSettings = {
   renderMarkdown: true,
   capitalizeKeys: true,
   debug: false,
+  renderSourcesAsPills: true,
 };
 
 export class OkfNestedPropertiesSettingTab extends PluginSettingTab {
@@ -136,6 +139,20 @@ export class OkfNestedPropertiesSettingTab extends PluginSettingTab {
           this.plugin.settings.debug = value;
           await this.plugin.saveSettings();
         }),
+      );
+
+    new Setting(containerEl)
+      .setName("Render sources as pills")
+      .setDesc(
+        "Show the `sources` list as clickable pills labelled by title; clicking opens the source URL.",
+      )
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.renderSourcesAsPills)
+          .onChange(async (value) => {
+            this.plugin.settings.renderSourcesAsPills = value;
+            await this.plugin.saveSettings();
+          }),
       );
   }
 }
