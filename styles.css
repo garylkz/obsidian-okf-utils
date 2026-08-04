@@ -212,14 +212,14 @@
 .okf-generated-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px 8px 2px 8px;
+  gap: 4px;
+  padding: 2px 0;
 }
 
 .okf-generated-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .okf-generated-chip {
@@ -228,12 +228,13 @@
   align-items: center;
   box-sizing: border-box;
   max-width: 100%;
-  padding: 1px var(--size-2-3);
+  padding: 0 var(--size-2-2);
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-s);
   background: var(--background-secondary);
   color: var(--text-muted);
   font-size: 0.85em;
+  line-height: 1.4;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
