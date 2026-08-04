@@ -207,3 +207,34 @@
   cursor: default;
   color: var(--text-muted);
 }
+
+/* Generated rendered as value-only chips (see renderGeneratedChips in src/render.ts). */
+.okf-generated-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px 2px 8px;
+}
+
+.okf-generated-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.okf-generated-chip {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 1px var(--size-2-3);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: 0.85em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
