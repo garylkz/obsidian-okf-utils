@@ -2,7 +2,7 @@ import esbuild from "esbuild";
 import process from "process";
 import builtins from "builtin-modules";
 import { copyFile, mkdir } from "fs/promises";
-import { existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import path from "path";
 
 const banner = `/*
@@ -16,26 +16,57 @@ This is a generated file. Source: https://github.com/garylkz/obsidian-okf-utils
 const mode = process.argv[2] ?? "dev";
 const prod = mode === "production";
 
-// Dev builds write straight into the vault so Obsidian picks them up on reload.
-// Override with OKF_PLUGIN_DIR to target a different vault.
-const vaultPluginDir =
-  process.env.OKF_PLUGIN_DIR ??
-  "C:/Users/aina/Projects/btw-docs/.obsidian/plugins/okf-utils";
+/** Where the local plugin folder lives, from the environment or `.okf-plugin-dir`. */
+const PLUGIN_DIR_FILE = ".okf-plugin-dir";
 
-const outDir = prod ? "." : vaultPluginDir;
+/**
+ * MSYS/Git-Bash hands out POSIX paths (`/c/Users/…`). Node on Windows reads
+ * those as *relative*, which silently builds into a `c/Users/…` tree inside the
+ * repo instead of the vault. Convert them back to a real Windows path.
+ */
+function normalizePluginDir(dir) {
+  const msys = /^\/([a-z])\/(.*)$/i.exec(dir.trim());
+  return msys ? `${msys[1].toUpperCase()}:/${msys[2]}` : dir.trim();
+}
+
+function resolvePluginDir() {
+  const fromEnv = process.env.OKF_PLUGIN_DIR;
+  const fromFile = existsSync(PLUGIN_DIR_FILE)
+    ? readFileSync(PLUGIN_DIR_FILE, "utf8")
+    : "";
+  const raw = fromEnv || fromFile;
+
+  if (!raw.trim()) {
+    console.error(
+      `No plugin folder configured. Set OKF_PLUGIN_DIR, or write the path into ${PLUGIN_DIR_FILE} (git-ignored):\n` +
+        `  "<vault>/.obsidian/plugins/okf-utils" > ${PLUGIN_DIR_FILE}\n` +
+        `Use "npm run build" instead to build into the repo root.`,
+    );
+    process.exit(1);
+  }
+
+  const dir = normalizePluginDir(raw);
+  if (!path.isAbsolute(dir)) {
+    console.error(
+      `Plugin folder must be an absolute path, got "${dir}". A relative path builds into the repo, not the vault.`,
+    );
+    process.exit(1);
+  }
+  return dir;
+}
+
+// Dev builds write straight into the vault so Obsidian picks them up on reload.
+const outDir = prod ? "." : resolvePluginDir();
 const outfile = path.join(outDir, "main.js");
 
 if (!existsSync(outDir)) {
   await mkdir(outDir, { recursive: true });
 }
 
-/** Keep manifest.json and styles.css beside main.js so the plugin loads. */
+/** Keep manifest.json beside main.js so the plugin loads. */
 async function copyAssets() {
   if (path.resolve(outDir) === path.resolve(".")) return;
-  await Promise.all([
-    copyFile("manifest.json", path.join(outDir, "manifest.json")),
-    copyFile("styles.css", path.join(outDir, "styles.css")),
-  ]);
+  await copyFile("manifest.json", path.join(outDir, "manifest.json"));
 }
 
 const context = await esbuild.context({
