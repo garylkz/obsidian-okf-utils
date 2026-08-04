@@ -224,18 +224,4 @@
 
 .okf-generated-chip {
   all: unset;
-  display: inline-flex;
-  align-items: center;
-  box-sizing: border-box;
-  max-width: 100%;
-  padding: 0 var(--size-2-2);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-s);
-  background: var(--background-secondary);
-  color: var(--text-muted);
-  font-size: 0.85em;
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
