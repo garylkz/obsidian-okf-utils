@@ -30,6 +30,7 @@ Obsidian's Properties panel has no widget for nested maps. The [feature request]
 - Nested children are collapsible, and start collapsed past a configurable depth.
 - String values render as markdown, so `"[Title](https://…)"` becomes a clickable link.
 - Empty containers show inline as `{}` / `[]`; cycles and runaway depth are guarded.
+- The `generated` object renders as value-only chips (actor, timestamp), matching the `sources` pills style.
 - Flat values are untouched — `tags`, `aliases`, dates and text keep their native widgets.
 
 ## What it does not do
@@ -53,6 +54,8 @@ Failure is designed to be boring: the internal shape is feature-detected on load
 | Render string values as markdown | on | Makes links inside values clickable |
 | Capitalize keys | on | Shows `last_modified` as "Last modified" and `id` as "ID" — display only |
 | Debug logging | off | Logs widget routing to the console |
+| Render sources as pills | on | Shows `sources` as clickable pills labelled by title; clicking opens the source URL |
+| Render generated as chips | on | Shows `generated` as value-only chips (actor, timestamp) instead of a key/value tree |
 
 ## Development
 
