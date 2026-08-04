@@ -18,6 +18,8 @@ export interface OkfNestedPropertiesSettings {
   debug: boolean;
   /** Render the `sources` frontmatter list as clickable title pills. */
   renderSourcesAsPills: boolean;
+  /** Render the `generated` frontmatter object as value-only chips. */
+  renderGeneratedAsChips: boolean;
 }
 
 export const DEFAULT_SETTINGS: OkfNestedPropertiesSettings = {
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: OkfNestedPropertiesSettings = {
   capitalizeKeys: true,
   debug: false,
   renderSourcesAsPills: true,
+  renderGeneratedAsChips: true,
 };
 
 export class OkfNestedPropertiesSettingTab extends PluginSettingTab {
@@ -151,6 +154,20 @@ export class OkfNestedPropertiesSettingTab extends PluginSettingTab {
           .setValue(this.plugin.settings.renderSourcesAsPills)
           .onChange(async (value) => {
             this.plugin.settings.renderSourcesAsPills = value;
+            await this.plugin.saveSettings();
+          }),
+      );
+
+    new Setting(containerEl)
+      .setName("Render generated as chips")
+      .setDesc(
+        "Show the `generated` object as value-only chips (one per field: actor, timestamp) instead of a key/value tree.",
+      )
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.renderGeneratedAsChips)
+          .onChange(async (value) => {
+            this.plugin.settings.renderGeneratedAsChips = value;
             await this.plugin.saveSettings();
           }),
       );
