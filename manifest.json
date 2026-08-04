@@ -1,7 +1,7 @@
 {
   "id": "okf-utils",
   "name": "OKF Utils",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.4.0",
   "description": "Utilities for working with Open Knowledge Format vaults in Obsidian. Currently: renders nested frontmatter as a readable tree in the Properties panel.",
   "author": "garylkz",
