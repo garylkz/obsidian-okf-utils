@@ -17,18 +17,25 @@
 .okf-generated-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--size-2-2);
+  gap: 6px;
+  padding: 4px 8px;
 }
 
 /* Obsidian gives the shared .metadata-property-value cell a minimum height;
-   without this the chip row reserves a full input's worth of space. */
+   without this the row reserves a full input's worth of space. */
 .okf-sources,
 .okf-generated-chips {
   min-height: 0;
-  padding: var(--size-2-1) 0;
 }
 
-/* `all: unset` first: pills are span[role="button"] (clickableEl in
+/* Colour, radius and padding come from Obsidian's --tag-* variables, so these
+   read as the accent-tinted pills the `tags` property shows rather than the
+   outline-only --pill-* ones, and follow any theme that retunes tags.
+
+   0.875em resolves to 14px against the panel's 16px, which is also what makes
+   the radius 28px: --tag-radius is 2em, so it scales with the text.
+
+   `all: unset` first: pills are span[role="button"] (clickableEl in
    src/render.ts), and Obsidian styles button-role elements inside
    .metadata-property-value with selectors that outrank a plain class. */
 .okf-source-pill,
@@ -38,12 +45,19 @@
   align-items: center;
   box-sizing: border-box;
   max-width: 100%;
-  padding: 0 var(--size-2-2);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: var(--radius-s);
-  background: var(--background-secondary);
-  font-size: 0.85em;
+  /* No vertical padding: `all: unset` resets line-height to `normal`, which
+     already makes the box taller than the text. Height comes from the
+     line-height below, which lands on the same 21px as a native tag pill. */
+  padding: 0 var(--tag-padding-x);
   line-height: 1.5;
+  border: var(--tag-border-width) solid var(--tag-border-color);
+  border-radius: var(--tag-radius);
+  corner-shape: var(--tag-corner-shape);
+  background: var(--tag-background);
+  color: var(--tag-color);
+  font-size: 0.875em;
+  font-weight: var(--tag-weight);
+  text-decoration: var(--tag-decoration);
   /* The row wraps; a single pill never does — a long title truncates rather
      than widening the properties panel. */
   white-space: nowrap;
@@ -52,23 +66,18 @@
 }
 
 .okf-source-pill {
-  color: var(--text-normal);
   cursor: pointer;
 }
 
 .okf-source-pill:hover,
 .okf-source-pill:focus-visible {
-  border-color: var(--interactive-accent);
-  color: var(--interactive-accent);
+  border-color: var(--tag-border-color-hover);
+  background: var(--tag-background-hover);
+  color: var(--tag-color-hover);
+  text-decoration: var(--tag-decoration-hover);
 }
 
 /* A source with no `resource` has nothing to open. */
 .okf-source-pill.mod-static {
-  color: var(--text-muted);
   cursor: default;
-}
-
-/* Chips are display only — provenance, not a control. */
-.okf-generated-chip {
-  color: var(--text-muted);
 }
