@@ -90,6 +90,9 @@ export function createJsonWidget(
         isPlainObject(value)
       ) {
         try {
+          // Drop the tree-root wrapper so the container follows
+          // `.okf-generated-chips` rather than the competing `okf-nested-root`.
+          valueEl.classList.remove("okf-nested-root");
           renderGeneratedChips(valueEl, value, {
             renderString: plugin.settings.renderMarkdown
               ? (el, text) => {
