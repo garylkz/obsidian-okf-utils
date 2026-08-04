@@ -371,6 +371,15 @@ check("emits one value-only chip per field, in order", () => {
   );
 });
 
+check("each chip carries its field name for styling", () => {
+  const el = dom.window.document.createElement("div");
+  renderGeneratedChips(el, { by: "claude/opus-5", at: "2026-01-01T00:00:00Z" }, {});
+  assert.deepEqual(
+    [...el.querySelectorAll(".okf-generated-chip")].map((c) => c.getAttribute("data-field")),
+    ["by", "at"],
+  );
+});
+
 check("chips are non-interactive display spans (no role)", () => {
   const el = dom.window.document.createElement("div");
   renderGeneratedChips(el, { by: "human:ahormati", at: "2026-04-12T09:00:00Z" }, {});

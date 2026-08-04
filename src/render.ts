@@ -477,6 +477,9 @@ export interface ChipOptions {
  * Renders an OKF `generated` object as one value-only chip per scalar field
  * (e.g. `by` and `at`), mirroring the `sources` pills but non-interactive.
  * Nested/container values within `generated` are rendered as plain text.
+ *
+ * Each chip carries its field name as `data-field`, so a stylesheet can colour
+ * the actor differently from the timestamp.
  */
 export function renderGeneratedChips(
   container: HTMLElement,
@@ -490,9 +493,13 @@ export function renderGeneratedChips(
   const row = document.createElement("div");
   row.className = "okf-generated-chip-row";
 
-  for (const [, child] of Object.entries(value)) {
+  for (const [key, child] of Object.entries(value)) {
     const chip = document.createElement("span");
     chip.className = "okf-generated-chip";
+    // The value is shown without its key, so the field name is carried as an
+    // attribute instead — it is the only handle CSS has for telling the actor
+    // chip apart from the timestamp.
+    chip.setAttribute("data-field", key);
     const text = scalarChipText(child);
     if (options.renderString && typeof child === "string") {
       options.renderString(chip, text);

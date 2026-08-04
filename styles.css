@@ -65,19 +65,39 @@
   text-overflow: ellipsis;
 }
 
+/* Sources open a URL, so they take the blue of a link rather than the tag
+   accent. Note --link-color is var(--text-accent), which is the same purple
+   as the tags — so blue has to be named outright. */
 .okf-source-pill {
+  background: color-mix(in oklch, var(--color-blue) 10%, transparent);
+  border-color: color-mix(in oklch, var(--color-blue) 15%, transparent);
+  color: var(--color-blue);
   cursor: pointer;
 }
 
 .okf-source-pill:hover,
 .okf-source-pill:focus-visible {
-  border-color: var(--tag-border-color-hover);
-  background: var(--tag-background-hover);
-  color: var(--tag-color-hover);
-  text-decoration: var(--tag-decoration-hover);
+  background: color-mix(in oklch, var(--color-blue) 20%, transparent);
+  text-decoration: underline;
 }
 
 /* A source with no `resource` has nothing to open. */
 .okf-source-pill.mod-static {
   cursor: default;
+}
+
+/* The two `generated` fields read as different kinds of fact, so they get
+   different colours: who produced the note, and when. Both keep the tag
+   pill's shape and the same 10%/15% tint recipe --tag-background uses, so
+   they sit consistently beside the sources pills. */
+.okf-generated-chip[data-field="by"] {
+  background: color-mix(in oklch, var(--color-green) 10%, transparent);
+  border-color: color-mix(in oklch, var(--color-green) 15%, transparent);
+  color: var(--color-green);
+}
+
+.okf-generated-chip[data-field="at"] {
+  background: color-mix(in oklch, var(--text-muted) 10%, transparent);
+  border-color: color-mix(in oklch, var(--text-muted) 15%, transparent);
+  color: var(--text-muted);
 }
