@@ -1,0 +1,74 @@
+/*
+ * Appearance for the two OKF-specific renderers only — `sources` pills and
+ * `generated` chips (see renderSourcePills / renderGeneratedChips in
+ * src/render.ts). The nested tree is deliberately unstyled: it inherits the
+ * theme, and the okf-nested-* classes are there for a vault snippet.
+ *
+ * Every colour and size is an Obsidian variable so both themes follow along.
+ */
+
+/* Rows must be flex.
+ *
+ * The renderers emit a literal space between pills, because without a
+ * stylesheet adjacent spans would otherwise run together. A flex container
+ * drops whitespace-only anonymous items, so `gap` alone sets the spacing —
+ * in any non-flex layout those spaces would add to it. */
+.okf-source-pills,
+.okf-generated-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2-2);
+}
+
+/* Obsidian gives the shared .metadata-property-value cell a minimum height;
+   without this the chip row reserves a full input's worth of space. */
+.okf-sources,
+.okf-generated-chips {
+  min-height: 0;
+  padding: var(--size-2-1) 0;
+}
+
+/* `all: unset` first: pills are span[role="button"] (clickableEl in
+   src/render.ts), and Obsidian styles button-role elements inside
+   .metadata-property-value with selectors that outrank a plain class. */
+.okf-source-pill,
+.okf-generated-chip {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 var(--size-2-2);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  background: var(--background-secondary);
+  font-size: 0.85em;
+  line-height: 1.5;
+  /* The row wraps; a single pill never does — a long title truncates rather
+     than widening the properties panel. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.okf-source-pill {
+  color: var(--text-normal);
+  cursor: pointer;
+}
+
+.okf-source-pill:hover,
+.okf-source-pill:focus-visible {
+  border-color: var(--interactive-accent);
+  color: var(--interactive-accent);
+}
+
+/* A source with no `resource` has nothing to open. */
+.okf-source-pill.mod-static {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* Chips are display only — provenance, not a control. */
+.okf-generated-chip {
+  color: var(--text-muted);
+}

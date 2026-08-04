@@ -63,10 +63,13 @@ if (!existsSync(outDir)) {
   await mkdir(outDir, { recursive: true });
 }
 
-/** Keep manifest.json beside main.js so the plugin loads. */
+/** Keep manifest.json and styles.css beside main.js so the plugin loads. */
 async function copyAssets() {
   if (path.resolve(outDir) === path.resolve(".")) return;
-  await copyFile("manifest.json", path.join(outDir, "manifest.json"));
+  await Promise.all([
+    copyFile("manifest.json", path.join(outDir, "manifest.json")),
+    copyFile("styles.css", path.join(outDir, "styles.css")),
+  ]);
 }
 
 const context = await esbuild.context({

@@ -38,7 +38,9 @@ Obsidian's Properties panel has no widget for nested maps. The [feature request]
 
 ## Styling
 
-The plugin ships **no stylesheet** — everything inherits your theme, and the markup carries only structural `okf-*` class names. Style it yourself with a vault CSS snippet if you want indentation, chip chrome or colored values back:
+The shipped stylesheet covers **only** the `sources` pills and `generated` chips, in Obsidian's own CSS variables so both themes follow along. Everything else — the nested tree, its keys, values and carets — is deliberately unstyled and inherits your theme.
+
+The markup carries structural `okf-*` class names throughout, so a vault CSS snippet can style the tree or override the pills:
 
 | Class | What it marks |
 |---|---|
@@ -49,7 +51,7 @@ The plugin ships **no stylesheet** — everything inherits your theme, and the m
 | `.okf-nested-value` | Value, plus `.mod-string` / `.mod-number` / `.mod-boolean` / `.mod-date` / `.mod-empty` |
 | `.okf-nested-toggle` / `.okf-nested-root-toggle` | Collapse carets |
 | `.okf-nested-placeholder` / `.okf-nested-summary` | Count rows ("3 items") |
-| `.okf-source-pill` / `.okf-generated-chip` | Sources pills, generated chips |
+| `.okf-source-pill` / `.okf-generated-chip` | Sources pills, generated chips — the styled ones |
 
 Nesting has no visual indent without a snippet; `.okf-nested-body > .okf-nested-list { padding-left: 8px }` restores it.
 
@@ -99,7 +101,7 @@ echo "<vault>/.obsidian/plugins/okf-utils" > .okf-plugin-dir
 
 ## Install
 
-Not in the community plugin directory. Copy `main.js` and `manifest.json` into `<vault>/.obsidian/plugins/okf-utils/`, then enable it under Settings → Community plugins (Restricted Mode must be off).
+Not in the community plugin directory. Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/okf-utils/`, then enable it under Settings → Community plugins (Restricted Mode must be off).
 
 ## License
 
